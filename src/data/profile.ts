@@ -108,5 +108,6 @@ export const profile: ProfileData = {
       date: '2026',
     },
   ],
+  activities: [{ name: '일경험 프로그램', issuer: '주식회사 반디', date: '2025' }],
   footerNote: '읽어 주셔서 감사합니다. 궁금한 점은 메일로 편하게 연락 주세요.',
 };

@@ -26,6 +26,7 @@ const specLists = [
   { title: '자격증', items: profile.certifications, single: false },
   // 수상명은 길어서 A4 2열에서 줄바꿈되므로 1열
   { title: '수상', items: profile.awards, single: true },
+  { title: '대외활동', items: profile.activities, single: true },
 ].filter((list) => list.items.length > 0);
 const plainUrl = (href: string) => href.replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---

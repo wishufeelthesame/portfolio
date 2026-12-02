@@ -48,5 +48,6 @@ export interface ProfileData {
   education: EducationItem[];
   certifications: CertificationItem[];
   awards: CertificationItem[];
+  activities: CertificationItem[];
   footerNote: string;
 }

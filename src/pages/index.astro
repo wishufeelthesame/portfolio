@@ -21,10 +21,16 @@ const sections = [
 
 const pdfHref = withBase('/portfolio.pdf');
 const printHref = withBase('/print');
-const specLists = [
-  { title: '자격증', items: profile.certifications },
-  { title: '수상', items: profile.awards },
-].filter((list) => list.items.length > 0);
+// 소개 2·3열. 대외활동은 수상 아래에 둔다. showIssuer: 자격증·수상은 이름·연도만, 대외활동은 기관명도 표시
+const specColumns = [
+  [{ title: '자격증', items: profile.certifications, showIssuer: false }],
+  [
+    { title: '수상', items: profile.awards, showIssuer: false },
+    { title: '대외활동', items: profile.activities, showIssuer: true },
+  ],
+]
+  .map((col) => col.filter((list) => list.items.length > 0))
+  .filter((col) => col.length > 0);
 
 const wrap = 'mx-auto max-w-[1200px] px-4 md:px-6';
 const h2 = 'text-[1.5rem] leading-[1.25] font-bold tracking-[-0.025em] text-ink md:text-[1.75rem]';
@@ -120,20 +126,27 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
               </ul>
             </div>
             {
-              specLists.map((list) => (
+              specColumns.map((col) => (
                 <div>
-                  <h3 class={h3}>{list.title}</h3>
-                  <ul class="mt-2">
-                    {list.items.map((c) => (
-                      <li class="flex items-baseline justify-between gap-x-4 border-b border-rule py-2">
-                        <p class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-[0.9375rem] leading-[1.6] text-ink">
-                          {c.name}
-                          {c.needsConfirmation && <ConfirmationBadge />}
-                        </p>
-                        <span class="shrink-0 text-[0.8125rem] font-medium text-meta tabular-nums">{c.date}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {col.map((list, i) => (
+                    <>
+                      <h3 class:list={[h3, i > 0 && 'mt-6']}>{list.title}</h3>
+                      <ul class="mt-2">
+                        {list.items.map((c) => (
+                          <li class="flex items-baseline justify-between gap-x-4 border-b border-rule py-2">
+                            <div class="min-w-0 flex-1">
+                              <p class="flex flex-wrap items-center gap-2 text-[0.9375rem] leading-[1.6] text-ink">
+                                {c.name}
+                                {c.needsConfirmation && <ConfirmationBadge />}
+                              </p>
+                              {list.showIssuer && <p class="text-[0.8125rem] leading-[1.6] text-muted">{c.issuer}</p>}
+                            </div>
+                            <span class="shrink-0 text-[0.8125rem] font-medium text-meta tabular-nums">{c.date}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ))}
                 </div>
               ))
             }
