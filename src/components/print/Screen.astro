@@ -1,0 +1,18 @@
+---
+import { Image } from 'astro:assets';
+import ArchitectureDiagram from '../ArchitectureDiagram.astro';
+import type { PdfScreen } from '../../types/pdf';
+import Text from './Text.astro';
+
+const { screen } = Astro.props as { screen: PdfScreen };
+---
+{'diagram' in screen ? (
+  <div class="pd-screen print-avoid-break">
+    <ArchitectureDiagram architectureId={screen.diagram} />
+  </div>
+) : (
+  <figure class="pd-screen print-avoid-break">
+    <Image src={screen.src} alt={screen.alt} width={1400} />
+    <figcaption><Text text={screen.caption} /></figcaption>
+  </figure>
+)}

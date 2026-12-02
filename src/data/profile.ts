@@ -7,6 +7,7 @@ export const profile: ProfileData = {
   role: 'Java / Spring 백엔드 개발자',
   tagline: '기획부터 테스트, 실서버 운영까지 서비스를 끝까지 챙깁니다.',
   email: 'wishufeelthesame@gmail.com',
+  phone: '010-4853-5089',
   links: [
     {
       label: 'GitHub',
@@ -77,19 +78,19 @@ export const profile: ProfileData = {
     },
     {
       institution: '쌍용교육센터',
-      program: '(디지털컨버전스) Java Full-Stack 개발자를 위한 AWS 기반 Docker 컨테이너 구축 양성과정(C)',
+      program: 'Java Full-Stack 개발자를 위한 AWS 기반 Docker 컨테이너 구축 양성과정',
       period: '2026',
       details: [],
     },
   ],
   certifications: [
     // 직무 관련도 순: 개발 → 전자·하드웨어 → 문서 작성 → 그래픽 → 기타
-    { name: '정보처리기사 (필기)', issuer: '한국산업인력공단', date: '2026' },
-    { name: '전자기능사', issuer: '한국산업인력공단', date: '2020' },
-    { name: 'ITQ 아래한글 B등급', issuer: '한국생산성본부', date: '2014' },
-    { name: 'ITQ 한글파워포인트 B등급', issuer: '한국생산성본부', date: '2013' },
-    { name: 'GTQ 그래픽기술자격 3급', issuer: '한국생산성본부', date: '2014' },
-    { name: '1종 대형 운전면허', issuer: '경찰청', date: '2023' },
+    { name: '정보처리기사 (필기)', date: '2026' },
+    { name: '전자기능사', date: '2020' },
+    { name: 'ITQ 아래한글 B등급', date: '2014' },
+    { name: 'ITQ 한글파워포인트 B등급', date: '2013' },
+    { name: 'GTQ 그래픽기술자격 3급', date: '2014' },
+    { name: '1종 대형 운전면허', date: '2023' },
   ],
   awards: [
     {

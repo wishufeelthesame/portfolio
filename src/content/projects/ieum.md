@@ -5,14 +5,14 @@ origin: "국비 지원 팀 프로젝트"
 organization: "쌍용교육센터"
 period: "2026.10.26 ~ 2026.11.12"
 teamSize: "6명"
-role: "백엔드 리드 · 초기 공통 설정 · 전자결재(approval) 서버 전담 · 실시간 채팅(chat) 풀스택 전담"
-contributionSummary: "백엔드 리드로 프로젝트 초기 설정을 맡고 전자결재 서버와 실시간 채팅 풀스택을 전담 구현. 시연 영상 5편 제작"
+role: "백엔드 리드 · 초기 공통 설정 · 전자결재(approval) 서버 전담 · 실시간 채팅(chat) 서버 전담"
+contributionSummary: "백엔드 리드로 프로젝트 초기 설정을 맡고 전자결재 서버와 실시간 채팅 서버를 전담 구현. 시연 영상 5편 제작"
 status: "completed"
 draft: false
 order: 2
 stack:
   - "Java 11"
-  - "Spring Framework 5.3"
+  - "Spring MVC (Spring Framework 5.3)"
   - "MyBatis 3.5"
   - "Oracle DB"
   - "JSR-356 WebSocket"
@@ -87,18 +87,18 @@ screenshots:
 
 ## 본인 역할과 기여 범위
 
-백엔드 리드로서 프로젝트 공통 설정을 구성했습니다. 상태 전이가 가장 복잡한 전자결재 서버와 실시간 채팅 풀스택도 전담했습니다.
+백엔드 리드로서 프로젝트 공통 설정을 구성했습니다. 상태 전이가 가장 복잡한 전자결재 서버와 실시간 채팅 서버도 전담했습니다.
 
 - **초기 프로젝트 공통 설정**: `pom.xml`, `web.xml`, Spring Framework 5.3.39, Spring Security 5.8.16, MyBatis 3.5.19, Oracle(`ojdbc11`)·HikariCP 7.1.0 연동을 설정해 6인 팀이 동시에 개발할 수 있는 환경을 만들었습니다.
 - **전자결재 서버 전담**: 기안 옵션, 휴가(연차·오전/오후 반차)·장비 지급 상신, 결재함 조회, 승인·반려, 최종 승인 업무 연동, 재기안 중복 차단, 비활성 계정 자동 반려를 구현했습니다.
-- **실시간 채팅 풀스택 전담**: WebSocket 기반 실시간 대화, HTTP 이미지 업로드(10MB), 이전 대화 페이징 및 재접속 누락 복구, 읽음 상태 및 안 읽은 수 실시간 배지 갱신을 백엔드부터 JSP/JSTL 프론트까지 구현했습니다.
+- **실시간 채팅 서버 전담**: WebSocket 기반 실시간 대화, HTTP 이미지 업로드(10MB), 이전 대화 페이징 및 재접속 누락 복구, 읽음 상태 및 안 읽은 수 실시간 배지 갱신을 서버(WebSocket 엔드포인트·REST API·MyBatis)에서 구현했습니다. 채팅 화면은 팀원이 만들었고, 본인은 화면이 나오기 전 임시 화면만 작성했습니다.
 - **발표·시연 지원**: 핵심 기능 시연 영상 5편을 직접 제작해 제출했습니다.
 
 ---
 
 ## 아키텍처 및 기술적 의사결정
 
-### 1. Spring Framework 5.3 + MyBatis 3.5 + Oracle explicit locking 선택
+### 1. Spring MVC(Spring Framework 5.3) + MyBatis 3.5 + Oracle explicit locking 선택
 
 Spring Framework 5.3.39와 MyBatis 3.5.19를 구성했습니다. Spring Boot 자동 설정 없이 Oracle 행 잠금 구문(`FOR UPDATE OF approval_document_id WAIT 5`)과 멀티테넌트 SQL 조건을 명시적으로 제어했습니다. MyBatis 매퍼로 잠금 대상 컬럼과 `WAIT` 타임아웃, `company_id` 격리 조건을 SQL에 직접 명시해 JPA 추상화 없이 예기치 않은 락 에스컬레이션이나 테넌트 혼입을 방지했습니다.
 

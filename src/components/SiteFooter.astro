@@ -1,0 +1,34 @@
+---
+import { profile } from '../data/profile';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  showPdfLinks?: boolean;
+}
+
+const { showPdfLinks = false } = Astro.props;
+const github = profile.links.find(({ label }) => label === 'GitHub');
+---
+<footer class="mx-auto w-full max-w-[1200px] px-4 pt-12 pb-8 text-sm text-muted md:px-6 md:pt-16">
+  <div class="grid gap-6 border-t border-rule pt-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <div>
+      <p class="font-semibold text-ink">{profile.name} · {profile.role}</p>
+      <p class="mt-2">{profile.footerNote}</p>
+    </div>
+    <div>
+      <p class="font-semibold text-ink">Contact</p>
+      <ul class="mt-2 space-y-1 font-mono wrap-anywhere">
+        <li><a class="link" href={`tel:${profile.phone}`}>{profile.phone}</a></li>
+        <li><a class="link" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        {github && <li><a class="link" href={github.href} rel="noopener">{github.display ?? github.href}</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t border-rule pt-4 text-[0.8125rem]">
+    <p>© 2026 {profile.englishName}</p>
+    {showPdfLinks && <div class="flex flex-wrap gap-x-4 gap-y-1">
+      <a class="link" href={withBase('/portfolio.pdf')} download>PDF 다운로드</a>
+      <a class="link" href={withBase('/print')}>인쇄용 미리보기</a>
+    </div>}
+  </div>
+</footer>
