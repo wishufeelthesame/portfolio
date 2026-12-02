@@ -1,0 +1,16 @@
+---
+import type { PdfFeature } from '../../types/pdf';
+import Text from './Text.astro';
+
+interface Props {
+  details: NonNullable<PdfFeature['troubleshooting']>;
+}
+
+const { details } = Astro.props;
+---
+<dl class="pd-troubleshooting">
+  <div><dt>문제</dt><dd><Text text={details.problem} /></dd></div>
+  <div><dt>원인</dt><dd><Text text={details.cause} /></dd></div>
+  <div><dt>해결</dt><dd><ol class="pd-solution">{details.solution.map(step => <li><Text text={step} /></li>)}</ol></dd></div>
+  <div><dt class="pd-troubleshooting-result">결과</dt><dd><Text text={details.result} /></dd></div>
+</dl>

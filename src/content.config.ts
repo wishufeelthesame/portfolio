@@ -25,7 +25,7 @@ const projects = defineCollection({
       href: z.string(),
     })),
     architectureId: z.enum(['gamerin', 'ieum', 'none']).default('none'),
-    highlights: z.array(z.string()),
+    highlights: z.array(z.string()).optional(),
     troubleshooting: z.array(z.object({
       title: z.string(),
       problem: z.string(),
@@ -33,7 +33,7 @@ const projects = defineCollection({
       solution: z.string(),
       result: z.string(),
       evidence: z.string().optional(),
-    })),
+    })).optional(),
     logo: image().optional(),
     // 첫 장은 대표 이미지(카드·상세 상단·PDF), 나머지는 상세 페이지 갤러리
     screenshots: z.array(z.object({

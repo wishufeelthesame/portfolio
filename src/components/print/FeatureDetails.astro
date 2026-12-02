@@ -1,0 +1,29 @@
+---
+import type { PdfFeature } from '../../types/pdf';
+import TroubleshootingDetails from './TroubleshootingDetails.astro';
+import Text from './Text.astro';
+
+interface Props {
+  feature: PdfFeature;
+}
+
+const { feature } = Astro.props;
+---
+<dl class="pd-feature-details">
+  <div>
+    <dt>담당 업무</dt>
+    <dd><Text text={feature.role} /></dd>
+  </div>
+  <div>
+    <dt>구현 내용</dt>
+    <dd><ul class="pd-bullets">{feature.work.map(item => <li><Text text={item} /></li>)}</ul></dd>
+  </div>
+  {feature.troubleshooting && (
+    <div>
+      <dt>트러블슈팅</dt>
+      <dd>
+        <TroubleshootingDetails details={feature.troubleshooting} />
+      </dd>
+    </div>
+  )}
+</dl>

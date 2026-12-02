@@ -26,3 +26,16 @@ const arrow = `erd-arrow-${id}`;
     </g>
   ))}
 </svg>
+
+<style>
+.pd-erd { display: block; width: 100%; margin-top: 2mm; color: #18181b; }
+.pd-erd-edge { fill: none; stroke: #52525b; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.pd-erd-cardinality, .pd-erd-name, .pd-erd-column { font-family: var(--font-mono); }
+.pd-erd-cardinality { font-size: 15px; font-weight: 600; fill: #52525b; }
+.pd-erd-table rect { fill: #fff; stroke: #71717a; stroke-width: 1.4px; }
+.pd-erd-table path { fill: none; stroke: #e4e4e7; }
+.pd-erd-mine rect { stroke: var(--project-ink, var(--color-accent)); stroke-width: 2px; }
+.pd-erd-mine .pd-erd-name { fill: var(--project-ink, var(--color-accent)); }
+.pd-erd-name { font-size: 18px; font-weight: 700; }
+.pd-erd-label, .pd-erd-column { font-size: 16px; }
+</style>
