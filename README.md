@@ -10,8 +10,8 @@
 
 | 프로젝트 | 구분 | 기간 | 역할 |
 | --- | --- | --- | --- |
-| [GamerIN](https://github.com/wishufeelthesame/gamerin) | 청주대학교 캡스톤디자인, 5명 | 2026.03 ~ 2026.12 | 풀스택 · QA |
-| [이음 (IEUM)](https://github.com/fds213/IEUM) | 국비 지원 팀 프로젝트, 6명 | 2026.10.26 ~ 2026.11.12 | 백엔드 리드 |
+| [GamerIN](https://github.com/wishufeelthesame/gamerin) | 캡스톤디자인, 5명 | 2026.03 ~ 2026.12 | 풀스택 · QA |
+| [이음 (IEUM)](https://github.com/fds213/IEUM) | 쌍용교육센터 팀 프로젝트, 6명 | 2026.10.26 ~ 2026.11.12 | 백엔드 리드 |
 
 ## 기술 스택
 

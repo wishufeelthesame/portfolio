@@ -1,8 +1,7 @@
 ---
 title: "GamerIN"
 subtitle: "게임 전적을 검증해 프로필에 담는 게이머 커리어 SNS"
-origin: "학교 캡스톤디자인"
-organization: "청주대학교 캡스톤디자인"
+origin: "캡스톤디자인"
 period: "2026.03 ~ 2026.12"
 teamSize: "5명 — 프론트엔드 2, 백엔드 2, 본인 풀스택·QA (기획·테스트 담당으로 시작)"
 role: "풀스택 · QA"

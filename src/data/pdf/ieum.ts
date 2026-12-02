@@ -9,7 +9,7 @@ import chat from '../../assets/projects/ieum/33_chat_room.png';
 export const ieumPdf: PdfProject = {
   slug: 'ieum',
   title: '이음 (IEUM)',
-  badge: '약 3주 · 6명 팀 프로젝트 · 백엔드 리드',
+  badge: '약 3주 · 쌍용교육센터 팀 프로젝트 · 백엔드 리드',
   logo,
   brandColor: '#2563EB',
   summary: '사내 그룹웨어와 IT Service Hub를 합친 멀티테넌트 B2B 운영 플랫폼',

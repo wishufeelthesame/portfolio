@@ -1,8 +1,7 @@
 ---
 title: "이음 (IEUM)"
 subtitle: "사내 그룹웨어와 IT Service Hub를 합친 멀티테넌트 B2B 운영 플랫폼"
-origin: "국비 지원 팀 프로젝트"
-organization: "쌍용교육센터"
+origin: "쌍용교육센터 팀 프로젝트"
 period: "2026.10.26 ~ 2026.11.12"
 teamSize: "6명 — 프론트엔드 2, 백엔드 3, 본인 백엔드 리드"
 role: "백엔드 리드 · 전자결재·채팅 서버"
