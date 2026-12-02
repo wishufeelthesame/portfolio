@@ -2,6 +2,7 @@
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import SiteFooter from '../../components/SiteFooter.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import Arrow from '../../components/Arrow.astro';
@@ -227,4 +228,5 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
       }
     </nav>
   </main>
+  <SiteFooter />
 </BaseLayout>

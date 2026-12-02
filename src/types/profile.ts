@@ -30,7 +30,8 @@ export interface EducationItem {
 
 export interface CertificationItem {
   name: string;
-  issuer: string;
+  /** 자격증은 기관명을 쓰지 않는다 */
+  issuer?: string;
   date: string;
   needsConfirmation?: boolean;
 }
@@ -42,6 +43,7 @@ export interface ProfileData {
   role: string;
   tagline: string;
   email: string;
+  phone: string;
   links: LinkItem[];
   coreStrengths: CoreStrength[];
   skills: SkillGroup[];

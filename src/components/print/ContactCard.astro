@@ -1,0 +1,10 @@
+---
+import { profile } from '../../data/profile';
+---
+<div class="pd-contact-card">
+  <p class="pd-meta">CONTACT</p>
+  <ul>
+    <li><a href={`tel:${profile.phone}`}>{profile.phone}</a></li>
+    <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+  </ul>
+</div>
