@@ -15,9 +15,9 @@ const projects = (await getCollection('projects', ({ data }) => data.draft !== t
 
 const sections = [
   { id: 'about', label: '소개' },
+  { id: 'strengths', label: '핵심 역량' },
   { id: 'stack', label: '기술 스택' },
   { id: 'projects', label: '프로젝트' },
-  { id: 'strengths', label: '핵심 역량' },
 ];
 
 // 소개 2·3열. 대외활동은 수상 아래에 둔다. showIssuer: 자격증·수상은 이름·연도만, 대외활동은 기관명도 표시
@@ -153,6 +153,20 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
         </div>
       </section>
 
+      <section id="strengths" aria-labelledby="strengths-title" class:list={[wrap, 'scroll-mt-14 pt-12 md:pt-16']}>
+        <h2 id="strengths-title" class={h2}>핵심 역량</h2>
+        <ul class="mt-6 grid gap-y-1 md:grid-cols-3 md:gap-x-10">
+          {
+            profile.coreStrengths.map((s) => (
+              <li class="border-t border-rule py-3">
+                <h3 class={h3}>{s.title}</h3>
+                <p class="mt-1 text-[0.875rem] leading-[1.6] text-muted">{s.summary}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
       <section id="stack" aria-labelledby="stack-title" class:list={[wrap, 'mt-12 scroll-mt-14 pb-16 md:mt-16 md:pb-20']}>
         <div class="border-t border-rule pt-8">
           <h2 id="stack-title" class={h2}>기술 스택</h2>
@@ -168,19 +182,6 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
         </div>
       </section>
 
-      <section id="strengths" aria-labelledby="strengths-title" class:list={[wrap, 'scroll-mt-14 pt-12 md:pt-16']}>
-        <h2 id="strengths-title" class={h2}>핵심 역량</h2>
-        <ul class="mt-6 grid gap-y-1 md:grid-cols-3 md:gap-x-10">
-          {
-            profile.coreStrengths.map((s) => (
-              <li class="border-t border-rule py-3">
-                <h3 class={h3}>{s.title}</h3>
-                <p class="mt-1 text-[0.875rem] leading-[1.6] text-muted">{s.summary}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
 
     </main>
     <SiteFooter showPdfLinks />

@@ -5,7 +5,7 @@ export const profile: ProfileData = {
   englishName: 'Suh Jang Ho',
   handle: 'wishufeelthesame',
   role: 'Java / Spring 백엔드 개발자',
-  tagline: '기획부터 테스트, 실서버 운영까지 서비스를 끝까지 챙깁니다.',
+  tagline: '직접 만든 서비스를 클라우드에 배포하며 동시성·비동기 문제를 풀어 온 백엔드 개발자입니다.',
   email: 'wishufeelthesame@gmail.com',
   phone: '010-4853-5089',
   links: [
@@ -19,15 +19,15 @@ export const profile: ProfileData = {
   coreStrengths: [
     {
       title: '동시성·데이터 정합성',
-      summary: '요청이 겹쳐도 상태가 어긋나지 않도록 잠금 순서와 멱등 처리를 설계합니다.',
+      summary: '요청이 겹쳐도 상태가 어긋나지 않도록 잠금 순서와 멱등 처리를 설계합니다 — GamerIN 결제·업로드·인증, 이음 전자결재',
     },
     {
       title: '비동기 처리·장애 격리',
-      summary: '오래 걸리는 작업은 요청과 분리해 느린 외부 의존성이 서비스 전체를 막지 않게 합니다.',
+      summary: '오래 걸리는 작업은 요청과 분리해 느린 외부 의존성이 서비스 전체를 막지 않게 합니다 — GamerIN 업로드·AI 리포트, 이음 채팅',
     },
     {
-      title: '보안 경계·운영 자동화',
-      summary: '프록시·멀티테넌트·결제 토큰 같은 운영 위험을 코드와 인프라 설정에서 막고 실서버 배포까지 맡습니다.',
+      title: '보안 경계·배포 자동화',
+      summary: '프록시·결제 토큰·접근 권한 위험을 코드와 인프라 설정에서 막고 클라우드 배포까지 맡습니다 — GamerIN 인프라·결제, 이음 채팅',
     },
   ],
   skills: [
@@ -73,7 +73,7 @@ export const profile: ProfileData = {
     {
       institution: '청주대학교',
       program: '인공지능소프트웨어학과 (학사)',
-      period: '2021 입학 ~ 2027 졸업 예정',
+      period: '2027 졸업 예정',
       details: [],
     },
     {
@@ -109,6 +109,9 @@ export const profile: ProfileData = {
       date: '2026',
     },
   ],
-  activities: [{ name: '일경험 프로그램', issuer: '주식회사 반디', date: '2025' }],
+  activities: [
+    { name: 'SW봉사단', issuer: '청주대학교 SW중심대학', date: '2025 ~ 2026' },
+    { name: '일경험 프로그램', issuer: '주식회사 반디', date: '2025' },
+  ],
   footerNote: '읽어 주셔서 감사합니다. 궁금한 점은 메일로 편하게 연락 주세요.',
 };

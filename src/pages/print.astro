@@ -1,10 +1,13 @@
 ---
+import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import PrintLayout from '../layouts/PrintLayout.astro';
 import ConfirmationBadge from '../components/ConfirmationBadge.astro';
 import SkillStack from '../components/SkillStack.astro';
 import ContactCard from '../components/print/ContactCard.astro';
 import DataGroup from '../components/print/DataGroup.astro';
+import TroubleshootingDetails from '../components/print/TroubleshootingDetails.astro';
+import FeatureDetails from '../components/print/FeatureDetails.astro';
 import Screen from '../components/print/Screen.astro';
 import Text from '../components/print/Text.astro';
 import { profile } from '../data/profile';
@@ -12,12 +15,22 @@ import { pdfProjects } from '../data/pdf';
 import { withBase } from '../utils/paths';
 
 const chapters = ['프로젝트 소개', '개발 환경', '데이터 구조', '주요 기능·담당 업무', '느낀 점'];
+const projectEntries = await getCollection('projects', ({ data }) => !data.draft);
 const chapterOffsets = [0, 1, 1, 2];
-let nextPage = 4;
+let nextPage = 4; // 표지·프로필·한눈에 보기 다음부터
 const contents = pdfProjects.map(project => {
   const pages = [...chapterOffsets, 2 + project.features.length].map(offset => nextPage + offset);
   nextPage += 3 + project.features.length;
-  return { ...project, pages };
+  const entry = projectEntries.find(({ id }) => id === project.slug);
+  return {
+    ...project,
+    pages,
+    teamSize: entry?.data.teamSize ?? project.env.team,
+    metrics: entry?.data.metrics.slice(0, 3) ?? [],
+    links: entry?.data.links.filter(({ label }) =>
+      ['Live Service', 'Deployed Site', 'Demo Video', 'GitHub (Overview)', 'GitHub Repository'].includes(label),
+    ) ?? [],
+  };
 });
 const sections = [
   { title: '학력', rows: profile.education.map(item => ({
@@ -27,6 +40,7 @@ const sections = [
   { title: '수상', rows: profile.awards.map(item => ({ ...item, detail: item.issuer })) },
   { title: '자격증', rows: profile.certifications.map(item => ({ ...item, detail: undefined })) },
 ];
+const shortHref = (href: string) => href.replace(/^https?:\/\//, '');
 const github = profile.links.find(({ label }) => label === 'GitHub');
 ---
 <PrintLayout title={`${profile.name} 포트폴리오 (A4)`} description={profile.tagline}>
@@ -44,6 +58,7 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
     <header class="pd-page pd-cover">
       <h1>포트폴리오</h1>
       <p class="pd-cover-role">{profile.role} {profile.name}</p>
+      <p class="pd-cover-tagline">{profile.tagline}</p>
       <ContactCard />
     </header>
 
@@ -51,7 +66,11 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
       <header class="pd-head">
         <h2>프로필</h2>
         <p><strong>{profile.name}</strong> <span class="pd-meta">{profile.englishName}</span> · {profile.role}</p>
-        {github && <div class="pd-contacts"><a href={github.href}>{github.display ?? github.href}</a></div>}
+        <div class="pd-contacts">
+          <a href={`tel:${profile.phone}`}>{profile.phone}</a>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          {github && <a href={github.href}>{github.display ?? github.href}</a>}
+        </div>
       </header>
       {sections.map(({ title, rows }) => (
         <section class="pd-profile">
@@ -74,17 +93,50 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
       </section>
     </section>
 
-    <nav class="pd-page" aria-labelledby="pdf-contents">
-      <h2 id="pdf-contents" class="pd-head">목차</h2>
-      {contents.map(({ title, slug, logo, pages }, index) => (
-        <section class="pd-contents">
-          <h3><span class="pd-meta">PART {index + 1}</span> <Image src={logo} alt="" class="pd-project-logo" /> <Text text={title} /></h3>
-          <ul>{chapters.map((chapter, i) => <li><a href={`#${slug}-${i}`}>{chapter}<span class="pd-meta">{pages[i]}</span></a></li>)}</ul>
-        </section>
-      ))}
-    </nav>
+    <section class="pd-page pd-summary" aria-labelledby="pd-summary-title">
+      <header class="pd-head">
+        <h2 id="pd-summary-title">한눈에 보기</h2>
+        <p>{profile.tagline}</p>
+      </header>
 
-    {pdfProjects.map(({ slug, title, badge, logo, brandColor, summary, intro, heroShot, env, data, features, reflection }, index) => {
+      <h3>핵심 역량</h3>
+      <ul class="pd-summary-strengths">
+        {profile.coreStrengths.map(({ title, summary }) => (
+          <li><strong>{title}</strong><p>{summary}</p></li>
+        ))}
+      </ul>
+
+      <h3>프로젝트</h3>
+      <div class="pd-summary-projects">
+        {contents.map(({ title, logo, env, summary, teamSize, metrics, links }) => (
+          <section>
+            <h4><Image src={logo} alt="" class="pd-project-logo" /> <Text text={title} /></h4>
+            <p class="pd-meta"><Text text={env.period} /> · <Text text={teamSize} /></p>
+            <p><Text text={summary} /></p>
+            <dl class="pd-summary-metrics">
+              {metrics.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+            <ul class="pd-project-links">
+              {links.map(({ href }) => <li><a href={href}>{shortHref(href)}</a></li>)}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <nav class="pd-contents" aria-labelledby="pdf-contents">
+        <h3 id="pdf-contents">목차</h3>
+        <div class="pd-summary-projects">
+          {contents.map(({ title, slug, logo, pages }, index) => (
+            <section>
+              <h4><span class="pd-meta">PART {index + 1}</span> <Image src={logo} alt="" class="pd-project-logo" /> <Text text={title} /></h4>
+              <ul>{chapters.map((chapter, i) => <li><a href={`#${slug}-${i}`}>{chapter}<span class="pd-meta">{pages[i]}</span></a></li>)}</ul>
+            </section>
+          ))}
+        </div>
+      </nav>
+    </section>
+
+    {contents.map(({ slug, title, badge, logo, brandColor, summary, intro, heroShot, env, data, features, extraCases, reflection, links }, index) => {
       const brand = { "--project": brandColor };
       const environment = [
         ['기간', env.period], ['인원', env.team], ['플랫폼', env.platform],
@@ -101,6 +153,9 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
           <section class="pd-intro">
             <h3>{chapters[0]}</h3>
             <p><Text text={intro} /></p>
+            <ul class="pd-project-links">
+              {links.map(({ href }) => <li><a href={href}>{shortHref(href)}</a></li>)}
+            </ul>
           </section>
         </section>
 
@@ -124,48 +179,38 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
             <header class="pd-head">
               <p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /> · {chapters[3]}</p>
               <h2><Text text={feature.title} /></h2>
+              <p class="pd-feature-outcome"><Text text={feature.outcome} /></p>
             </header>
             <Screen screen={feature.screen} />
-            <dl class="pd-feature-details">
-              <div>
-                <dt>담당 업무</dt>
-                <dd><Text text={feature.role} /></dd>
-              </div>
-              <div>
-                <dt>구현 내용</dt>
-                <dd><ul class="pd-bullets">{feature.work.map(item => <li><Text text={item} /></li>)}</ul></dd>
-              </div>
-              {feature.troubleshooting && (
-                <div>
-                  <dt>트러블슈팅</dt>
-                  <dd>
-                    <dl class="pd-troubleshooting">
-                      <div><dt>문제</dt><dd><Text text={feature.troubleshooting.problem} /></dd></div>
-                      <div><dt>원인</dt><dd><Text text={feature.troubleshooting.cause} /></dd></div>
-                      <div><dt>해결</dt><dd><ol class="pd-solution">{feature.troubleshooting.solution.map(step => <li><Text text={step} /></li>)}</ol></dd></div>
-                      <div><dt class="pd-troubleshooting-result">결과</dt><dd><Text text={feature.troubleshooting.result} /></dd></div>
-                    </dl>
-                  </dd>
-                </div>
-              )}
-            </dl>
+            <FeatureDetails feature={feature} />
           </section>
         ))}
 
-        <section class:list={["pd-page", `pd-project-${slug}`]} style={brand} id={`${slug}-4`}>
-          <header class="pd-head"><p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /></p><h2>{chapters[4]}</h2></header>
-          <section class="pd-reflection">
+        <section class:list={["pd-page", `pd-project-${slug}`]} style={brand}>
+          <header class="pd-head">
+            <p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /></p>
+            <h2>{extraCases?.length ? '추가 트러블슈팅' : chapters[4]}</h2>
+          </header>
+          {extraCases?.map(item => (
+            <section class="pd-extra-case">
+              <h3><Text text={item.title} /></h3>
+              <TroubleshootingDetails details={item} />
+            </section>
+          ))}
+          <section class="pd-reflection" id={`${slug}-4`}>
+            {extraCases?.length ? <h2>{chapters[4]}</h2> : null}
             <h3><Text text={reflection.title} /></h3>
             {reflection.body.map(paragraph => <p><Text text={paragraph} /></p>)}
           </section>
+          {index === contents.length - 1 && (
+            <div class="pd-signoff">
+              <h3>감사합니다</h3>
+              <p><Text text={profile.footerNote} /></p>
+              <ContactCard />
+            </div>
+          )}
         </section>
       </>;
     })}
-
-    <section class="pd-page pd-closing">
-      <h2>감사합니다</h2>
-      <p><Text text={profile.footerNote} /></p>
-      <ContactCard />
-    </section>
   </article>
 </PrintLayout>

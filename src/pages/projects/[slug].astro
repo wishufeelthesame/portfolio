@@ -4,12 +4,15 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import SiteFooter from '../../components/SiteFooter.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import DataGroup from '../../components/print/DataGroup.astro';
+import TroubleshootingDetails from '../../components/print/TroubleshootingDetails.astro';
+import FeatureDetails from '../../components/print/FeatureDetails.astro';
+import Screen from '../../components/print/Screen.astro';
+import Text from '../../components/print/Text.astro';
 import Arrow from '../../components/Arrow.astro';
-import InlineCode from '../../components/InlineCode.astro';
 import MetricList from '../../components/MetricList.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
-import TroubleshootingCard from '../../components/TroubleshootingCard.astro';
+import { pdfProjects } from '../../data/pdf';
 import { profile } from '../../data/profile';
 import { withBase } from '../../utils/paths';
 
@@ -27,21 +30,22 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { entry, prev, next } = Astro.props;
 const { data } = entry;
-const [cover, ...gallery] = data.screenshots;
-// 케이스 스터디 h2 아래로 본문 헤딩을 한 단계씩 내린다(h2→h3, h3→h4)
-const caseStudyHtml = (entry.rendered?.html ?? '').replace(/<(\/?)h3\b/g, '<$1h4').replace(/<(\/?)h2\b/g, '<$1h3');
+const project = pdfProjects.find(({ slug }) => slug === entry.id);
+const cover = project?.heroShot ?? data.screenshots[0];
+const featureImages = project?.features.flatMap(({ screen }) => 'src' in screen ? [screen.src.src] : []) ?? [];
+const gallery = data.screenshots.filter(shot => shot.src.src !== cover?.src.src && !featureImages.includes(shot.src.src));
 
 const statusLabel = { live: '운영 중', completed: '완료', 'in-progress': '진행 중' }[data.status];
 const meta = [
-  { term: '기간', value: data.period, tnum: true },
+  { term: '기간', value: project?.env.period ?? data.period, tnum: true },
   { term: '구분', value: `${data.origin} · ${data.organization}` },
-  { term: '인원', value: data.teamSize },
+  { term: '인원', value: project?.env.team ?? data.teamSize },
   { term: '상태', value: statusLabel },
 ];
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
-<BaseLayout title={`${data.title} — ${profile.name}`} description={data.subtitle}>
+<BaseLayout title={`${data.title} — ${profile.name}`} description={project?.summary ?? data.subtitle}>
   <header class="border-b border-rule">
     <div class="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-5 sm:px-8">
       <nav aria-label="현재 위치" class="min-w-0">
@@ -56,30 +60,14 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     </div>
   </header>
 
-  <main id="main" class="mx-auto max-w-3xl px-5 pt-14 pb-24 sm:px-8 md:pt-20">
+  <main id="main" class="project-detail mx-auto max-w-3xl px-5 pt-14 pb-24 sm:px-8 md:pt-20">
     <header>
       <h1 class="flex items-center gap-3 text-[2rem] leading-[1.2] font-bold tracking-[-0.03em] text-ink md:text-[2.5rem]">
         {data.logo && <Image src={data.logo} alt="" class="h-8 w-auto shrink-0 md:h-10" />}
         {data.title}
       </h1>
-      <p class="mt-3 max-w-[60ch] text-[1.125rem] leading-[1.65] text-muted">{data.subtitle}</p>
+      <p class="mt-3 max-w-[60ch] text-[1.125rem] leading-[1.65] text-muted">{project?.summary ?? data.subtitle}</p>
     </header>
-
-    {
-      cover && (
-        <figure class="mt-10">
-          <Image
-            src={cover.src}
-            alt={cover.alt}
-            widths={[768, 1152, 1536]}
-            sizes="(min-width: 768px) 704px, 100vw"
-            loading="eager"
-            class="block h-auto w-full rounded-[4px] border border-[#A1A1AA]"
-          />
-          <figcaption class="mt-2 text-[0.8125rem] leading-[1.5] text-meta">{cover.caption}</figcaption>
-        </figure>
-      )
-    }
 
     <dl class="mt-10 grid gap-x-8 gap-y-5 border-y border-rule py-6 sm:grid-cols-2">
       {
@@ -95,10 +83,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
       <div class="sm:col-span-2">
         <dt class="text-[0.8125rem] leading-[1.5] text-meta">역할</dt>
         <dd class="mt-0.5 text-[0.9375rem] leading-[1.6] font-semibold text-ink">{data.role}</dd>
-      </div>
-      <div class="sm:col-span-2">
-        <dt class="text-[0.8125rem] leading-[1.5] text-meta">기여 요약</dt>
-        <dd class="mt-0.5 max-w-[68ch] text-[0.9375rem] leading-[1.75] text-ink"><InlineCode text={data.contributionSummary} /></dd>
       </div>
       {
         data.links.length > 0 && (
@@ -132,6 +116,81 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     </section>
 
     {
+      cover && (
+        <figure class="mt-10">
+          <Image
+            src={cover.src}
+            alt={cover.alt}
+            widths={[768, 1152, 1536]}
+            sizes="(min-width: 768px) 704px, 100vw"
+            loading="eager"
+            class="block h-auto w-full rounded-[4px] border border-[#A1A1AA]"
+          />
+          <figcaption class="mt-2 text-[0.8125rem] leading-[1.5] text-meta">{cover.caption}</figcaption>
+        </figure>
+      )
+    }
+
+    {project && <>
+      <section class="mt-12">
+        <SectionHeader id="intro" title="프로젝트 소개" />
+        <p><Text text={project.intro} /></p>
+      </section>
+
+      <section class="mt-12">
+        <SectionHeader id="environment" title="개발 환경" />
+        <table class="project-detail-env">
+          <thead><tr><th scope="col">항목</th><th scope="col">값</th></tr></thead>
+          <tbody>{[
+            ['기간', project.env.period], ['인원', project.env.team], ['플랫폼', project.env.platform],
+            ['툴', project.env.tools], ['언어', project.env.languages], ['기술', project.env.tech],
+          ].map(([label, value]) => <tr><th scope="row">{label}</th><td><Text text={value} /></td></tr>)}</tbody>
+        </table>
+      </section>
+
+      <section id="architecture" aria-labelledby="erd-title" class="mt-12">
+        <SectionHeader id="erd" title="데이터 구조" />
+        <p><Text text={project.data.caption} /></p>
+        <div class="project-detail-erd" role="region" aria-label="데이터 구조 그림, 가로 스크롤" tabindex="0">
+          <DataGroup diagram={project.data.diagram} id={project.slug} />
+        </div>
+        <ul class="list-disc space-y-2 pl-5">{project.data.notes.map(note => <li><Text text={note} /></li>)}</ul>
+      </section>
+
+      <section class="mt-16">
+        <SectionHeader id="features" title="주요 기능·담당 업무" />
+        {project.features.map(feature => (
+          <section class="project-detail-feature">
+            <h3><Text text={feature.title} /></h3>
+            <p class="project-detail-outcome"><Text text={feature.outcome} /></p>
+            <Screen screen={feature.screen} />
+            <FeatureDetails feature={feature} />
+          </section>
+        ))}
+      </section>
+
+      {project.extraCases && project.extraCases.length > 0 && (
+        <section class="mt-16" aria-labelledby="extra-cases-title">
+          <SectionHeader id="extra-cases" title="추가 트러블슈팅" />
+          {project.extraCases.map(item => (
+            <section class="project-detail-extra">
+              <h3 class="mb-3 font-semibold"><Text text={item.title} /></h3>
+              <TroubleshootingDetails details={item} />
+            </section>
+          ))}
+        </section>
+      )}
+
+      <section class="mt-16">
+        <SectionHeader id="reflection" title="느낀 점" />
+        <div class="space-y-3">
+          <h3 class="font-semibold"><Text text={project.reflection.title} /></h3>
+          {project.reflection.body.map(paragraph => <p><Text text={paragraph} /></p>)}
+        </div>
+      </section>
+    </>}
+
+    {
       gallery.length > 0 && (
         <section id="screens" aria-labelledby="screens-title" class="mt-16">
           <SectionHeader id="screens" title="주요 화면" />
@@ -150,50 +209,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
         </section>
       )
     }
-
-    {
-      data.architectureId !== 'none' && (
-        <section id="architecture" aria-labelledby="architecture-title" class="mt-16">
-          <SectionHeader id="architecture" title="시스템 구성" />
-          <ArchitectureDiagram architectureId={data.architectureId} />
-        </section>
-      )
-    }
-
-    {
-      data.highlights.length > 0 && (
-        <section id="highlights" aria-labelledby="highlights-title" class="mt-16">
-          <SectionHeader id="highlights" title="핵심 구현" />
-          <ul class="list-disc space-y-3 pl-5 text-[0.9375rem] leading-[1.75] text-ink marker:text-meta">
-            {data.highlights.map((h) => (
-              <li>
-                <InlineCode text={h} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      data.troubleshooting.length > 0 && (
-        <section id="troubleshooting" aria-labelledby="troubleshooting-title" class="mt-16">
-          <SectionHeader id="troubleshooting" title="트러블슈팅" lead="문제 → 원인 분석 → 해결 → 결과 순서로 정리했습니다." />
-          <div class="space-y-10">
-            {data.troubleshooting.map((item) => (
-              <TroubleshootingCard item={item} />
-            ))}
-          </div>
-        </section>
-      )
-    }
-
-    <section id="case-study" aria-labelledby="case-study-title" class="mt-16">
-      <SectionHeader id="case-study" title="케이스 스터디" />
-      <div class="prose-ed max-w-[68ch]">
-        <Fragment set:html={caseStudyHtml} />
-      </div>
-    </section>
 
     <nav aria-label="다른 프로젝트" class="mt-20 grid gap-4 border-t border-rule pt-8 sm:grid-cols-2">
       {

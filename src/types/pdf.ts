@@ -15,6 +15,8 @@ export type PdfScreen = PdfShot | { diagram: 'gamerin' | 'ieum'; caption: string
 export interface PdfFeature {
   title: string;
   screen: PdfScreen;
+  /** 성과 한 줄: 비개발자도 읽히는 결과 요약, 쪽 맨 위에 굵게 (예: "LLM 리포트 사실 오류 6회 중 5회 → 0회") */
+  outcome: string;
   /** 담당 업무: 이 기능에서 본인이 맡은 범위 1~2문장 */
   role: string;
   /** 구현 내용: 본인이 만든 것, 글머리 3~5개 */
@@ -80,6 +82,14 @@ export interface PdfProject {
     notes: string[];
   };
   features: [PdfFeature, PdfFeature, PdfFeature];
+  /** 기능 3개 밖의 추가 트러블슈팅 사례(프로젝트당 0~1개). 웹·PDF 둘 다 보여 준다 */
+  extraCases?: {
+    title: string;
+    problem: string;
+    cause: string;
+    solution: string[];
+    result: string;
+  }[];
   reflection: {
     /** 템플릿: "해당 프로젝트에 대한 본인만의 주제" */
     title: string;
