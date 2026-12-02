@@ -38,7 +38,7 @@ const gallery = data.screenshots.filter(shot => shot.src.src !== cover?.src.src 
 const statusLabel = { live: '운영 중', completed: '완료', 'in-progress': '진행 중' }[data.status];
 const meta = [
   { term: '기간', value: project?.env.period ?? data.period, tnum: true },
-  { term: '구분', value: `${data.origin} · ${data.organization}` },
+  { term: '구분', value: data.origin },
   { term: '인원', value: project?.env.team ?? data.teamSize },
   { term: '상태', value: statusLabel },
 ];

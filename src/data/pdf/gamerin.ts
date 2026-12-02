@@ -8,7 +8,7 @@ import mentoring from '../../assets/projects/gamerin/mentoring.jpg';
 export const gamerinPdf: PdfProject = {
   slug: 'gamerin',
   title: 'GamerIN',
-  badge: '약 10개월 · 5명 팀 · 풀스택 · QA · 클라우드 배포',
+  badge: '약 10개월 · 캡스톤디자인 · 풀스택 · QA',
   logo,
   brandColor: '#FFC542',
   summary: '게임 전적을 검증해 프로필에 담는 게이머 커리어 SNS',

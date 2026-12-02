@@ -6,8 +6,7 @@ const projects = defineCollection({
   schema: ({ image }) => z.object({
     title: z.string(),
     subtitle: z.string(),
-    origin: z.enum(['학교 캡스톤디자인', '국비 지원 팀 프로젝트', '개인 프로젝트']),
-    organization: z.string(),
+    origin: z.string(),
     period: z.string(),
     teamSize: z.string(),
     role: z.string(),
