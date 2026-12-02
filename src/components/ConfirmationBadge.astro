@@ -1,0 +1,14 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = '확인 필요' } = Astro.props;
+---
+
+<span
+  class="confirmation-badge inline-flex items-center rounded-[3px] border border-dashed border-meta px-1.5 py-px align-middle font-mono text-[0.6875rem] leading-[1.4] font-medium whitespace-nowrap text-meta"
+  title="사실 확인 후 갱신 예정인 항목"
+>
+  {label}
+</span>

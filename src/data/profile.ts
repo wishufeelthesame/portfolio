@@ -1,0 +1,112 @@
+import type { ProfileData } from '../types/profile';
+
+export const profile: ProfileData = {
+  name: '서장호',
+  englishName: 'Suh Jang Ho',
+  handle: 'wishufeelthesame',
+  role: 'Java / Spring 백엔드 개발자',
+  tagline: '기획부터 테스트, 실서버 운영까지 서비스를 끝까지 챙깁니다.',
+  email: 'wishufeelthesame@gmail.com',
+  links: [
+    {
+      label: 'GitHub',
+      href: 'https://github.com/wishufeelthesame',
+      display: 'github.com/wishufeelthesame',
+      external: true,
+    },
+  ],
+  coreStrengths: [
+    {
+      title: '동시성·데이터 정합성',
+      summary: '요청이 겹쳐도 상태가 어긋나지 않도록 잠금 순서와 멱등 처리를 설계합니다.',
+    },
+    {
+      title: '비동기 처리·장애 격리',
+      summary: '오래 걸리는 작업은 요청과 분리해 느린 외부 의존성이 서비스 전체를 막지 않게 합니다.',
+    },
+    {
+      title: '보안 경계·운영 자동화',
+      summary: '프록시·멀티테넌트·결제 토큰 같은 운영 위험을 코드와 인프라 설정에서 막고 실서버 배포까지 맡습니다.',
+    },
+  ],
+  skills: [
+    {
+      category: 'Backend',
+      items: [
+        { name: 'Java', icon: '/icons/skills/java.svg' },
+        { name: 'Spring Boot', icon: '/icons/skills/spring.svg' },
+        // Spring Data는 Spring 프로젝트라 같은 아이콘을 씀 (skill-icons에 JPA 전용 아이콘 없음)
+        { name: 'Spring Data JPA', icon: '/icons/skills/spring.svg' },
+        { name: 'MyBatis', icon: '/icons/skills/mybatis.svg' },
+        { name: 'JUnit 5', icon: '/icons/skills/junit5.svg' },
+      ],
+    },
+    {
+      category: 'Database',
+      items: [
+        { name: 'PostgreSQL', icon: '/icons/skills/postgresql.svg' },
+        { name: 'Oracle DB', icon: '/icons/skills/oracle.svg' },
+      ],
+    },
+    {
+      category: 'Infra & DevOps',
+      items: [
+        // skill-icons에 OCI 전용 아이콘 없음, Oracle 로고를 같이 씀
+        { name: 'Oracle Cloud (OCI)', icon: '/icons/skills/oracle.svg' },
+        { name: 'Docker', icon: '/icons/skills/docker.svg' },
+        { name: 'nginx', icon: '/icons/skills/nginx.svg' },
+        { name: 'GitHub Actions', icon: '/icons/skills/githubactions.svg' },
+        { name: 'Git', icon: '/icons/skills/git.svg' },
+      ],
+    },
+    {
+      category: 'Frontend',
+      items: [
+        { name: 'TypeScript', icon: '/icons/skills/typescript.svg' },
+        { name: 'React', icon: '/icons/skills/react.svg' },
+        { name: 'Next.js', icon: '/icons/skills/nextjs.svg' },
+      ],
+    },
+  ],
+  education: [
+    {
+      institution: '청주대학교',
+      program: '인공지능소프트웨어학과 (학사)',
+      period: '2021 입학 ~ 2027 졸업 예정',
+      details: [],
+    },
+    {
+      institution: '쌍용교육센터',
+      program: '(디지털컨버전스) Java Full-Stack 개발자를 위한 AWS 기반 Docker 컨테이너 구축 양성과정(C)',
+      period: '2026',
+      details: [],
+    },
+  ],
+  certifications: [
+    // 직무 관련도 순: 개발 → 전자·하드웨어 → 문서 작성 → 그래픽 → 기타
+    { name: '정보처리기사 (필기)', issuer: '한국산업인력공단', date: '2026' },
+    { name: '전자기능사', issuer: '한국산업인력공단', date: '2020' },
+    { name: 'ITQ 아래한글 B등급', issuer: '한국생산성본부', date: '2014' },
+    { name: 'ITQ 한글파워포인트 B등급', issuer: '한국생산성본부', date: '2013' },
+    { name: 'GTQ 그래픽기술자격 3급', issuer: '한국생산성본부', date: '2014' },
+    { name: '1종 대형 운전면허', issuer: '경찰청', date: '2023' },
+  ],
+  awards: [
+    {
+      name: '인공지능 캡스톤디자인 경진대회 장려상',
+      issuer: '청주대학교 인공지능소프트웨어학과',
+      date: '2026',
+    },
+    {
+      name: '제1회 SW중심대학 프로그래밍 경진대회(CJUPC 2026) 장려상',
+      issuer: '청주대학교 SW중심대학',
+      date: '2026',
+    },
+    {
+      name: 'SW중심대학 SW역량강화 경진대회 본선 진출',
+      issuer: '청주대학교 SW중심대학',
+      date: '2026',
+    },
+  ],
+  footerNote: '읽어 주셔서 감사합니다. 궁금한 점은 메일로 편하게 연락 주세요.',
+};

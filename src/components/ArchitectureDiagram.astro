@@ -1,0 +1,205 @@
+---
+// 프로젝트별 시스템 구성도 (인라인 SVG). 좌표는 viewBox 단위로 손으로 배치.
+interface Props {
+  architectureId: 'gamerin' | 'ieum' | 'none';
+  class?: string;
+}
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  title: string;
+  lines: string[];
+  accent?: boolean;
+}
+
+interface Group {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+}
+
+interface Edge {
+  d: string;
+  label?: { x: number; y: number; text: string };
+}
+
+interface Diagram {
+  width: number;
+  height: number;
+  title: string;
+  desc: string;
+  caption: string;
+  groups: Group[];
+  boxes: Box[];
+  edges: Edge[];
+}
+
+const { architectureId, class: className = '' } = Astro.props;
+
+const LINE = 15;
+const boxHeight = (b: Box) => 30 + LINE * b.lines.length;
+
+const diagrams: Record<'gamerin' | 'ieum', Diagram> = {
+  gamerin: {
+    width: 728,
+    height: 350,
+    title: 'GamerIN 시스템 구성도',
+    desc:
+      '브라우저(PWA)의 HTTPS 요청이 Caddy(443)와 nginx를 거쳐 Next.js 15 프론트엔드와 Spring Boot 3.5 백엔드로 전달되고, 백엔드는 PostgreSQL 16과 FFmpeg, OpenAI, Riot·HenrikDev, KakaoPay에 연결된다.',
+    caption: '요청 흐름: 브라우저 → Caddy → nginx → Next.js · Spring Boot → PostgreSQL. 외부 API와 미디어 처리는 백엔드에서만 호출한다.',
+    groups: [{ x: 150, y: 16, w: 416, h: 318, label: 'OCI A1 · Docker Compose' }],
+    boxes: [
+      { x: 16, y: 150, w: 116, title: 'Browser · PWA', lines: ['HTTPS 요청', 'SSE 구독'] },
+      { x: 166, y: 48, w: 164, title: 'Caddy', lines: ['HTTPS :443', '인증서 자동 발급 · 갱신'] },
+      { x: 166, y: 144, w: 164, title: 'nginx', lines: ['Rate Limit', 'SSE 버퍼링 해제 · 1h', 'XFF: Caddy IP만 신뢰'] },
+      { x: 370, y: 48, w: 180, title: 'Next.js 15', lines: ['App Router · React 19', 'PWA'] },
+      {
+        x: 370,
+        y: 136,
+        w: 180,
+        title: 'Spring Boot 3.5',
+        lines: ['JWT + Refresh Rotation', '카카오페이 결제 · 복구', 'upload_jobs 비동기 워커', 'FOR UPDATE SKIP LOCKED'],
+        accent: true,
+      },
+      { x: 370, y: 256, w: 180, title: 'PostgreSQL 16', lines: ['47 테이블', 'Flyway 마이그레이션 52'] },
+      {
+        x: 588,
+        y: 128,
+        w: 124,
+        title: '미디어 · 외부 API',
+        lines: ['FFmpeg H.264', 'OpenAI Moderation', 'OpenAI LLM', 'Riot · HenrikDev', 'KakaoPay'],
+      },
+    ],
+    edges: [
+      { d: 'M132 168 H148 V78 H163' },
+      { d: 'M248 108 V141' },
+      { d: 'M330 166 H350 V78 H367', label: { x: 354, y: 72, text: '/' } },
+      { d: 'M330 196 H367', label: { x: 334, y: 190, text: '/api' } },
+      { d: 'M460 226 V253' },
+      { d: 'M550 181 H585' },
+    ],
+  },
+  ieum: {
+    width: 728,
+    height: 280,
+    title: '이음(IEUM) 시스템 구성도',
+    desc:
+      '브라우저의 HTTP 요청은 Spring MVC 5.3과 Spring Security 5.8로, 채팅은 WebSocket ChatServerEndpoint의 세션별 Outbox 큐로 들어간다. 서비스 계층의 ApprovalService와 ChatService가 근태·티켓·알림과 연동되고 MyBatis 3.5를 거쳐 company_id로 격리된 Oracle DB에 접근한다.',
+    caption: '파란 테두리: 본인 담당 모듈(approval · chat). 모든 쿼리와 잠금은 company_id 범위 안에서 실행된다.',
+    groups: [{ x: 364, y: 16, w: 208, h: 246, label: 'Service Layer' }],
+    boxes: [
+      { x: 16, y: 118, w: 116, title: 'Browser', lines: ['JSP · JSTL 화면', 'WebSocket 연결'] },
+      { x: 162, y: 40, w: 176, title: 'Spring MVC 5.3', lines: ['Spring Security 5.8', 'Controller · JSP'] },
+      {
+        x: 162,
+        y: 148,
+        w: 176,
+        title: 'WebSocket · JSR-356',
+        lines: ['ChatServerEndpoint', '세션별 비동기 Outbox', 'MAX_PENDING 64 · 5s'],
+      },
+      {
+        x: 376,
+        y: 44,
+        w: 184,
+        title: 'ApprovalService',
+        lines: ['FOR UPDATE … WAIT 5', 'ORA-00054 · 409 응답'],
+        accent: true,
+      },
+      {
+        x: 376,
+        y: 116,
+        w: 184,
+        title: 'ChatService',
+        lines: ['clientMessageKey 멱등 저장', '커밋 후 브로드캐스트'],
+        accent: true,
+      },
+      { x: 376, y: 188, w: 184, title: '업무 연동', lines: ['Attendance · Ticket', 'Notification'] },
+      { x: 596, y: 70, w: 116, title: 'MyBatis 3.5', lines: ['Mapper · HikariCP'] },
+      { x: 596, y: 150, w: 116, title: 'Oracle DB', lines: ['60 테이블', 'company_id', '멀티테넌트 격리'] },
+    ],
+    edges: [
+      { d: 'M132 136 H146 V70 H159' },
+      { d: 'M132 162 H146 V185 H159' },
+      { d: 'M338 74 H373' },
+      { d: 'M338 160 H373' },
+      { d: 'M572 92 H593' },
+      { d: 'M654 115 V147' },
+    ],
+  },
+};
+
+const diagram = architectureId === 'none' ? undefined : diagrams[architectureId];
+const uid = `arch-${architectureId}`;
+---
+
+{
+  diagram && (
+    <figure class:list={['arch-figure print-avoid-break', className]}>
+      <div class="arch-scroll overflow-x-auto rounded-md border border-rule bg-surface p-3 sm:p-4">
+        <svg
+          class="arch-svg block h-auto w-full min-w-[600px]"
+          viewBox={`0 0 ${diagram.width} ${diagram.height}`}
+          role="img"
+          aria-labelledby={`${uid}-title ${uid}-desc`}
+          style="font-family: var(--font-sans)"
+        >
+          <title id={`${uid}-title`}>{diagram.title}</title>
+          <desc id={`${uid}-desc`}>{diagram.desc}</desc>
+          <defs>
+            <marker id={`${uid}-head`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M1 1 L7 4 L1 7" fill="none" stroke="#52525B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+          </defs>
+
+          {diagram.groups.map((g) => (
+            <g>
+              <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="6" fill="none" stroke="#71717A" stroke-width="1" stroke-dasharray="3 3" />
+              <text x={g.x + 12} y={g.y + 18} fill="#71717A" font-size="10" font-weight="500" style="font-family: var(--font-mono)">
+                {g.label}
+              </text>
+            </g>
+          ))}
+
+          {diagram.edges.map((e) => (
+            <g>
+              <path d={e.d} fill="none" stroke="#52525B" stroke-width="1.2" stroke-linejoin="round" marker-end={`url(#${uid}-head)`} />
+              {e.label && (
+                <text x={e.label.x} y={e.label.y} fill="#71717A" font-size="9" style="font-family: var(--font-mono)">
+                  {e.label.text}
+                </text>
+              )}
+            </g>
+          ))}
+
+          {diagram.boxes.map((b) => (
+            <g>
+              <rect
+                x={b.x}
+                y={b.y}
+                width={b.w}
+                height={boxHeight(b)}
+                rx="4"
+                fill={b.accent ? '#EFF6FF' : '#FFFFFF'}
+                stroke={b.accent ? '#1D4ED8' : '#52525B'}
+                stroke-width={b.accent ? 1.5 : 1}
+              />
+              <text x={b.x + 12} y={b.y + 21} fill={b.accent ? '#1D4ED8' : '#18181B'} font-size="12.5" font-weight="700">
+                {b.title}
+              </text>
+              {b.lines.map((line, i) => (
+                <text x={b.x + 12} y={b.y + 21 + LINE * (i + 1) + 1} fill="#52525B" font-size="10.5">
+                  {line}
+                </text>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+      <figcaption class="arch-caption mt-3 text-[0.8125rem] leading-[1.6] text-meta">{diagram.caption}</figcaption>
+    </figure>
+  )
+}

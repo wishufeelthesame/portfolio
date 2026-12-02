@@ -1,0 +1,46 @@
+---
+import type { SkillGroup } from '../types/profile';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  groups: SkillGroup[];
+  compact?: boolean;
+}
+
+const { groups, compact = false } = Astro.props;
+---
+
+<div class={compact ? 'pd-skill-groups' : 'space-y-6'}>
+  {groups.map(({ category, items }) => (
+    <div class={compact ? 'pd-skill-group print-avoid-break' : undefined}>
+      <h3 class={compact ? 'pd-h3' : 'mb-2 text-[0.9375rem] leading-[1.5] font-semibold text-ink'}>
+        {category}
+      </h3>
+      <ul class:list={['flex min-w-0 max-w-full flex-wrap', compact ? 'pd-skill-grid' : 'gap-2']}>
+        {items.map((item) => (
+          <li class:list={[
+            'flex min-w-0 max-w-full items-center rounded-md border border-rule bg-surface',
+            compact ? 'pd-skill-item' : 'gap-2 px-2.5 py-1.5',
+          ]}>
+            <img
+              src={withBase(item.icon)}
+              alt=""
+              aria-hidden="true"
+              width={compact ? 18 : 22}
+              height={compact ? 18 : 22}
+              loading="eager"
+              decoding="sync"
+              class:list={['shrink-0', compact && 'pd-skill-icon']}
+            />
+            <span
+              class:list={['min-w-0 font-mono wrap-anywhere', compact ? 'pd-skill-name' : 'text-[0.8125rem] leading-[1.5] font-medium text-ink']}
+              translate="no"
+            >
+              {item.name}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

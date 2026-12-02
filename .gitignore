@@ -1,0 +1,22 @@
+# 비공개 기획·리서치 문서 (원격 저장소 미반영)
+docs/
+_workspace/
+
+# AI 에이전트 지침·로컬 스킬 (원격 저장소 미반영)
+AGENTS.md
+CLAUDE.md
+.agents/
+.claude/
+skills-lock.json
+
+# Build & Dependencies
+node_modules/
+dist/
+.astro/
+/public/portfolio.pdf
+
+# Environment & OS
+.env
+.env.*
+.DS_Store
+*.log

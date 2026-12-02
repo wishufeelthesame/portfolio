@@ -1,0 +1,23 @@
+---
+interface Props {
+  direction?: 'right' | 'left' | 'down' | 'up-right';
+  class?: string;
+}
+
+const { direction = 'right', class: className = '' } = Astro.props;
+const rotate = { right: 0, down: 90, left: 180, 'up-right': -45 }[direction];
+---
+
+<svg
+  class:list={['inline-block size-[0.9em] shrink-0 align-[-0.1em]', className]}
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  style={`transform: rotate(${rotate}deg)`}
+>
+  <path d="M3 8h10M9 4l4 4-4 4" />
+</svg>

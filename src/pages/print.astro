@@ -1,0 +1,249 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import PrintLayout from '../layouts/PrintLayout.astro';
+import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
+import ConfirmationBadge from '../components/ConfirmationBadge.astro';
+import InlineCode from '../components/InlineCode.astro';
+import SkillStack from '../components/SkillStack.astro';
+import TroubleshootingCard from '../components/TroubleshootingCard.astro';
+import { profile } from '../data/profile';
+import { withBase } from '../utils/paths';
+
+const projects = (await getCollection('projects', ({ data }) => data.draft !== true)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+// 상세 기록 h3 아래로 본문 헤딩을 한 단계씩 내리고(h2→h4, h3→h5), 두 프로젝트의 같은 헤딩 ID가 겹치지 않게 슬러그를 붙인다
+const printBody = (slug: string, html = '') =>
+  html
+    .replace(/<(\/?)h3\b/g, '<$1h5')
+    .replace(/<(\/?)h2\b/g, '<$1h4')
+    .replace(/(\s)id="([^"]+)"/g, `$1id="${slug}-$2"`)
+    .replace(/(\s)href="#([^"]+)"/g, `$1href="#${slug}-$2"`);
+
+const statusLabel = { live: '운영 중', completed: '완료', 'in-progress': '진행 중' } as const;
+const specLists = [
+  { title: '자격증', items: profile.certifications, single: false },
+  // 수상명은 길어서 A4 2열에서 줄바꿈되므로 1열
+  { title: '수상', items: profile.awards, single: true },
+].filter((list) => list.items.length > 0);
+const plainUrl = (href: string) => href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<PrintLayout title={`${profile.name} 포트폴리오 (A4)`} description={profile.tagline}>
+  <div slot="toolbar" class="no-print toolbar">
+    <div class="toolbar-inner">
+      <a href={withBase('/')} class="toolbar-link">포트폴리오 웹으로 돌아가기</a>
+      <span class="toolbar-meta">A4 세로 · 프로젝트 {projects.length}건</span>
+      <div class="toolbar-actions">
+        <a href={withBase('/portfolio.pdf')} download class="toolbar-link">PDF 받기</a>
+      </div>
+    </div>
+  </div>
+
+  <article class="print-doc">
+    <header class="pd-cover print-avoid-break">
+      <h1 class="pd-name">{profile.name}</h1>
+      <p class="pd-handle">{profile.englishName} · @{profile.handle}</p>
+      <p class="pd-role">{profile.role}</p>
+      <p class="pd-tagline">{profile.tagline}</p>
+      <ul class="pd-contacts">
+        <li><span>Email</span>{profile.email}</li>
+        {
+          profile.links.map((l) => (
+            <li>
+              <span>{l.label}</span>
+              {l.display ?? plainUrl(l.href)}
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+
+    <section class="pd-section pd-education">
+      <h2 class="pd-h2">학력</h2>
+      <ul class="pd-edu-list">
+        {
+          profile.education.map((ed) => (
+            <li class:list={['print-avoid-break', ed.needsConfirmation && 'pd-unconfirmed']}>
+              <div class="pd-edu-head">
+                <h3 class="pd-h3">
+                  {ed.institution} {ed.needsConfirmation && <ConfirmationBadge />}
+                </h3>
+                <span class="pd-date">{ed.period}</span>
+              </div>
+              <p class="pd-edu-program">{ed.program}</p>
+              {ed.details.length > 0 && (
+                <ul class="pd-list">
+                  {ed.details.map((dt) => (
+                    <li>
+                      <InlineCode text={dt} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      specLists.map((list) => (
+        <section class="pd-section print-avoid-break">
+          <h2 class="pd-h2">{list.title}</h2>
+          <ul class:list={['pd-cert-list', list.single && 'pd-cert-list--single']}>
+            {list.items.map((c) => (
+              <li class:list={[c.needsConfirmation && 'pd-unconfirmed']}>
+                <span>
+                  {c.name} <span class="pd-muted">· {c.issuer}</span> {c.needsConfirmation && <ConfirmationBadge />}
+                </span>
+                <span class="pd-date">{c.date}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section class="pd-section">
+      <h2 class="pd-h2">기술 스택</h2>
+      <SkillStack groups={profile.skills} compact />
+    </section>
+
+    {
+      projects.map((entry) => {
+        const d = entry.data;
+        return (
+          <section class="pd-project print-page-break">
+            <header class="pd-project-head print-avoid-break">
+              <h2 class="pd-h2 pd-project-title">
+                {d.logo && <Image src={d.logo} alt="" class="pd-project-logo" />}
+                {d.title}
+              </h2>
+              <p class="pd-subtitle">{d.subtitle}</p>
+              <dl class="pd-meta">
+                <div>
+                  <dt>기간</dt>
+                  <dd class="pd-tnum">{d.period}</dd>
+                </div>
+                <div>
+                  <dt>구분</dt>
+                  <dd>
+                    {d.origin} · {d.organization}
+                  </dd>
+                </div>
+                <div>
+                  <dt>인원 · 상태</dt>
+                  <dd>
+                    {d.teamSize} · {statusLabel[d.status]}
+                  </dd>
+                </div>
+                <div class="pd-meta-wide">
+                  <dt>역할</dt>
+                  <dd class="pd-strong">{d.role}</dd>
+                </div>
+                <div class="pd-meta-wide">
+                  <dt>기여 요약</dt>
+                  <dd>
+                    <InlineCode text={d.contributionSummary} />
+                  </dd>
+                </div>
+                {d.links.length > 0 && (
+                  <div class="pd-meta-wide">
+                    <dt>링크</dt>
+                    <dd class="pd-links">
+                      {d.links.map((l) => (
+                        <span>
+                          {l.label} <span class="pd-mono">{plainUrl(l.href)}</span>
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <p class="pd-stack">{d.stack.join(' · ')}</p>
+            </header>
+
+            {d.screenshots[0] && (
+              <figure class="pd-block pd-shot print-avoid-break">
+                <Image src={d.screenshots[0].src} alt={d.screenshots[0].alt} width={1400} />
+                <figcaption>{d.screenshots[0].caption}</figcaption>
+              </figure>
+            )}
+
+            {d.architectureId !== 'none' && (
+              <div class="pd-block">
+                <h3 class="pd-h3">시스템 구성</h3>
+                <ArchitectureDiagram architectureId={d.architectureId} />
+              </div>
+            )}
+
+            {d.highlights.length > 0 && (
+              <div class="pd-block">
+                <h3 class="pd-h3">핵심 기여</h3>
+                <ul class="pd-list">
+                  {d.highlights.map((h) => (
+                    <li>
+                      <InlineCode text={h} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {d.troubleshooting.length > 0 && (
+              <div class="pd-block">
+                <h3 class="pd-h3">트러블슈팅 {d.troubleshooting.length}건</h3>
+                <div class="pd-ts-list">
+                  {d.troubleshooting.map((item) => (
+                    <TroubleshootingCard item={item} compact headingLevel="h4" />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {d.metrics.length > 0 && (
+              <div class="pd-block print-avoid-break">
+                <h3 class="pd-h3">검증 수치</h3>
+                <dl class="pd-metrics">
+                  {d.metrics.map((m) => (
+                    <div>
+                      <dt>{m.label}</dt>
+                      <dd>{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            <div class="pd-block pd-body">
+              <h3 class="pd-h3">상세 기록</h3>
+              <div class="pd-prose">
+                <Fragment set:html={printBody(entry.id, entry.rendered?.html)} />
+              </div>
+            </div>
+          </section>
+        );
+      })
+    }
+
+
+    <section class="pd-section">
+      <h2 class="pd-h2">핵심 역량</h2>
+      <ol class="pd-strengths">
+        {
+          profile.coreStrengths.map((s) => (
+            <li class="print-avoid-break">
+              <h3 class="pd-h3">{s.title}</h3>
+              <p>{s.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <footer class="pd-footer">{profile.footerNote}</footer>
+  </article>
+</PrintLayout>
+

@@ -1,0 +1,58 @@
+---
+import InlineCode from './InlineCode.astro';
+
+interface Props {
+  item: {
+    title: string;
+    problem: string;
+    analysis: string;
+    solution: string;
+    result: string;
+    evidence?: string;
+  };
+  compact?: boolean;
+  headingLevel?: 'h3' | 'h4';
+}
+
+const { item, compact = false, headingLevel: Tag = 'h3' } = Astro.props;
+const rows = [
+  { term: '문제', text: item.problem },
+  { term: '원인 분석', text: item.analysis },
+  { term: '해결', text: item.solution },
+  { term: '결과', text: item.result, accent: true },
+  ...(item.evidence ? [{ term: '근거', text: item.evidence, mono: true }] : []),
+];
+---
+
+<article class:list={['ts-card print-avoid-break', compact ? 'ts-card--compact' : 'border-t border-rule pt-6']}>
+  <Tag class:list={['ts-title', !compact && 'text-[1.0625rem] leading-[1.5] font-semibold text-ink']}>
+    <InlineCode text={item.title} />
+  </Tag>
+  <dl class:list={['ts-rows', !compact && 'mt-4 grid grid-cols-[minmax(0,1fr)] gap-y-3 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-4']}>
+    {
+      rows.map((row) => (
+        <div class="contents">
+          <dt
+            class:list={[
+              'ts-term',
+              !compact && 'pt-[0.2em] font-mono text-[0.75rem] leading-[1.6] font-medium tracking-[0.02em]',
+              row.accent ? 'text-accent' : 'text-meta',
+            ]}
+          >
+            {row.term}
+          </dt>
+          <dd
+            class:list={[
+              'ts-desc min-w-0 [overflow-wrap:anywhere]',
+              !compact && '-mt-2 text-[0.9375rem] leading-[1.75] sm:mt-0',
+              !compact && (row.mono ? 'font-mono text-[0.8125rem] text-muted' : 'text-ink'),
+              row.accent && 'ts-desc--result',
+            ]}
+          >
+            <InlineCode text={row.text} />
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</article>

@@ -1,0 +1,23 @@
+---
+interface Props {
+  metrics: Array<{ label: string; value: string }>;
+  limit?: number;
+  class?: string;
+}
+
+const { metrics, limit, class: className = '' } = Astro.props;
+const items = limit ? metrics.slice(0, limit) : metrics;
+---
+
+{
+  items.length > 0 && (
+    <dl class:list={['metric-list grid grid-cols-2 gap-x-6 gap-y-4', className]}>
+      {items.map((m) => (
+        <div class="min-w-0">
+          <dt class="text-[0.8125rem] leading-[1.45] text-meta">{m.label}</dt>
+          <dd class="mt-0.5 text-[0.9375rem] leading-[1.5] font-semibold text-ink tabular-nums">{m.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
