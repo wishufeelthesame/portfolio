@@ -5,29 +5,31 @@ import { withBase } from '../utils/paths';
 interface Props {
   groups: SkillGroup[];
   compact?: boolean;
+  /** 홈 전용: 그룹명 왼쪽 + 작은 칩 한두 줄 */
+  dense?: boolean;
 }
 
-const { groups, compact = false } = Astro.props;
+const { groups, compact = false, dense = false } = Astro.props;
 ---
 
-<div class={compact ? 'pd-skill-groups' : 'space-y-6'}>
+<div class={compact ? 'pd-skill-groups' : dense ? 'space-y-3' : 'space-y-6'}>
   {groups.map(({ category, items }) => (
-    <div class={compact ? 'pd-skill-group print-avoid-break' : undefined}>
-      <h3 class={compact ? 'pd-h3' : 'mb-2 text-[0.9375rem] leading-[1.5] font-semibold text-ink'}>
+    <div class={compact ? 'pd-skill-group print-avoid-break' : dense ? 'grid gap-y-1.5 md:grid-cols-[9rem_minmax(0,1fr)] md:items-baseline' : undefined}>
+      <h3 class={compact ? 'pd-h3' : dense ? 'text-[0.875rem] leading-[1.5] font-semibold text-ink' : 'mb-2 text-[0.9375rem] leading-[1.5] font-semibold text-ink'}>
         {category}
       </h3>
-      <ul class:list={['flex min-w-0 max-w-full flex-wrap', compact ? 'pd-skill-grid' : 'gap-2']}>
+      <ul class:list={['flex min-w-0 max-w-full flex-wrap', compact ? 'pd-skill-grid' : dense ? 'gap-1.5' : 'gap-2']}>
         {items.map((item) => (
           <li class:list={[
             'flex min-w-0 max-w-full items-center rounded-md border border-rule bg-surface',
-            compact ? 'pd-skill-item' : 'gap-2 px-2.5 py-1.5',
+            compact ? 'pd-skill-item' : dense ? 'gap-1.5 px-2 py-[3px]' : 'gap-2 px-2.5 py-1.5',
           ]}>
             <img
               src={withBase(item.icon)}
               alt=""
               aria-hidden="true"
-              width={compact ? 18 : 22}
-              height={compact ? 18 : 22}
+              width={compact || dense ? 18 : 22}
+              height={compact || dense ? 18 : 22}
               loading="eager"
               decoding="sync"
               class:list={['shrink-0', compact && 'pd-skill-icon']}
