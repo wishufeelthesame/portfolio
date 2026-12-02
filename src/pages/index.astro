@@ -91,7 +91,7 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
               ))
             }
           </dl>
-          <a href="#projects" class="mt-6 inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-ink underline underline-offset-[0.3em] hover:text-accent">
+          <a href="#projects" class="mt-6 inline-flex min-h-11 items-center gap-1.5 rounded-md bg-accent px-3.5 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-accent-hover">
             프로젝트 보기
             <Arrow direction="down" />
           </a>
@@ -187,6 +187,8 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
   /* 프로젝트 장만 옅은 회색 면. 나머지 색은 전역 토큰(오프화이트·차콜·파랑 하나) 그대로 */
   .projects-band {
     --color-paper: #f4f4f5;
+    /* 회색 면 위 작은 글씨 대비 4.5:1 확보(#71717A는 4.40:1) */
+    --color-meta: #52525b;
   }
 </style>
 
