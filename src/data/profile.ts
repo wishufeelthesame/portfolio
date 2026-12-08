@@ -94,17 +94,17 @@ export const profile: ProfileData = {
   ],
   awards: [
     {
-      name: '인공지능 캡스톤디자인 경진대회 장려상',
+      name: '청주대 인공지능 캡스톤디자인 경진대회 장려상',
       issuer: '청주대학교 인공지능소프트웨어학과',
       date: '2026',
     },
     {
-      name: '제1회 SW중심대학 프로그래밍 경진대회(CJUPC 2026) 본선 장려상',
+      name: '청주대 제1회 SW중심대학 프로그래밍 경진대회(CJUPC 2026) 본선 장려상',
       issuer: '청주대학교 SW중심대학',
       date: '2026',
     },
     {
-      name: 'SW중심대학 SW역량강화 경진대회 본선 우수상',
+      name: '청주대 SW중심대학 SW역량강화 경진대회 본선 우수상',
       issuer: '청주대학교 SW중심대학',
       date: '2026',
     },
