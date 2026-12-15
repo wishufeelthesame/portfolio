@@ -54,6 +54,7 @@ export const profile: ProfileData = {
       items: [
         // skill-icons에 OCI 전용 아이콘 없음, Oracle 로고를 같이 씀
         { name: 'Oracle Cloud (OCI)', icon: '/icons/skills/oracle.svg' },
+        { name: 'AWS (EC2)', icon: '/icons/skills/aws.svg' },
         { name: 'Docker', icon: '/icons/skills/docker.svg' },
         { name: 'nginx', icon: '/icons/skills/nginx.svg' },
         { name: 'GitHub Actions', icon: '/icons/skills/githubactions.svg' },

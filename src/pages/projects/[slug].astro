@@ -4,7 +4,11 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import SiteFooter from '../../components/SiteFooter.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import DataGroup from '../../components/print/DataGroup.astro';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import ConcurrencySim from '../../components/stage/ConcurrencySim.astro';
+import ErdDiagram from '../../components/stage/ErdDiagram.astro';
+import ProjectStage from '../../components/stage/ProjectStage';
+import { getStageShots } from '../../components/stage/stage-shots';
 import TroubleshootingDetails from '../../components/print/TroubleshootingDetails.astro';
 import FeatureDetails from '../../components/print/FeatureDetails.astro';
 import Screen from '../../components/print/Screen.astro';
@@ -15,6 +19,7 @@ import SectionHeader from '../../components/SectionHeader.astro';
 import { pdfProjects } from '../../data/pdf';
 import { profile } from '../../data/profile';
 import { withBase } from '../../utils/paths';
+import '../../styles/project-stage.css';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects', ({ data }) => data.draft !== true)).sort(
@@ -43,6 +48,14 @@ const meta = [
   { term: '상태', value: statusLabel },
 ];
 const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+// 맨 위 소개 연출(stageshow): 실제 화면 스크린샷만 쓴다. 시나리오: docs/site-motion/project/scenarios.md
+const stageLabels = {
+  gamerin: 'GamerIN 소개 영상: 프로필의 인증된 전적에서 멤버십 메뉴로 이동해 AI 주간 전적 리포트를 여는 장면. 결과 화면은 매주 월요일 04:00 KST에 만들어지는 AI 주간 전적 리포트입니다.',
+  ieum: '이음 소개 영상: 휴가 신청서를 제출하면 결재함의 내 순번 대기에 문서가 들어오고, 문서 상세에서 결재 이력을 확인하는 장면. 최종 승인 시 연차 차감과 일정 등록이 이어집니다.',
+} as const;
+const stageSlug = project?.slug;
+const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
 ---
 
 <BaseLayout title={`${data.title} — ${profile.name}`} description={project?.summary ?? data.subtitle}>
@@ -61,6 +74,8 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   </header>
 
   <main id="main" class="project-detail mx-auto max-w-3xl px-5 pt-14 pb-24 sm:px-8 md:pt-20">
+    {stageSlug && stageShots && <ProjectStage client:visible slug={stageSlug} shots={stageShots} label={stageLabels[stageSlug]} />}
+    <Fragment set:html={"<noscript><style>.pss-frame{opacity:1!important}.ps-toggle{display:none}</style></noscript>"} />
     <header>
       <h1 class="flex items-center gap-3 text-[2rem] leading-[1.2] font-bold tracking-[-0.03em] text-ink md:text-[2.5rem]">
         {data.logo && <Image src={data.logo} alt="" class="h-8 w-auto shrink-0 md:h-10" />}
@@ -151,20 +166,23 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
       <section id="architecture" aria-labelledby="erd-title" class="mt-12">
         <SectionHeader id="erd" title="데이터 구조" />
         <p><Text text={project.data.caption} /></p>
-        <div class="project-detail-erd" role="region" aria-label="데이터 구조 그림, 가로 스크롤" tabindex="0">
-          <DataGroup diagram={project.data.diagram} id={project.slug} />
-        </div>
+        <ErdDiagram diagram={project.data.diagram} id={project.slug} />
         <ul class="list-disc space-y-2 pl-5">{project.data.notes.map(note => <li><Text text={note} /></li>)}</ul>
       </section>
 
       <section class="mt-16">
         <SectionHeader id="features" title="주요 기능·담당 업무" />
-        {project.features.map(feature => (
+        {project.features.map((feature, i) => (
           <section class="project-detail-feature">
             <h3><Text text={feature.title} /></h3>
             <p class="project-detail-outcome"><Text text={feature.outcome} /></p>
-            <Screen screen={feature.screen} />
+            {'diagram' in feature.screen ? (
+              <div class="pd-screen"><ArchitectureDiagram architectureId={feature.screen.diagram} interactive /></div>
+            ) : (
+              <Screen screen={feature.screen} />
+            )}
             <FeatureDetails feature={feature} />
+            {project.slug === 'ieum' && i === 0 && <ConcurrencySim />}
           </section>
         ))}
       </section>

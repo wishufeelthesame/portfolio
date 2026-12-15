@@ -1,0 +1,144 @@
+---
+// 이음 기능1 트러블슈팅의 개념 시뮬레이션. 근거: src/data/pdf/ieum.ts features[0].troubleshooting, features[1].troubleshooting, data.notes
+// 사실 수치는 동시 4건·대기 5초·409 뿐. 잔여 연차 일수는 예시.
+const lanes = ['A', 'B', 'C', 'D'];
+---
+<div class="ps-sim" data-ps-sim data-mode="none" data-step="0">
+  <div class="ps-sim-head">
+    <p class="ps-sim-title">같은 날짜 휴가 4건 동시 상신</p>
+    <p class="ps-sim-badge">개념 시뮬레이션 · 실측 아님</p>
+  </div>
+
+  <div class="ps-sim-controls" data-sim-controls hidden>
+    <div class="ps-sim-mode" role="radiogroup" aria-label="잠금 방식">
+      <button type="button" role="radio" aria-checked="true" data-mode-btn="none">잠금 없음</button>
+      <button type="button" role="radio" aria-checked="false" data-mode-btn="lock">행 잠금</button>
+    </div>
+    <div class="ps-sim-buttons">
+      <button type="button" data-sim="play" aria-pressed="false">재생</button>
+      <button type="button" data-sim="next">다음 단계</button>
+      <button type="button" data-sim="reset">초기화</button>
+      <span class="ps-sim-count" data-sim-count>단계 1 / 4</span>
+    </div>
+  </div>
+
+  <div class="ps-sim-board">
+    <ol class="ps-sim-lanes" aria-label="상신 요청">
+      {lanes.map((l) => (
+        <li class="ps-sim-lane" data-lane={l} data-state="arrive">
+          <span class="ps-sim-req">요청 {l}</span>
+          <span class="ps-sim-what">같은 날짜 휴가</span>
+          <span class="ps-sim-state" data-lane-state>도착</span>
+        </li>
+      ))}
+    </ol>
+    <div class="ps-sim-row" data-row-state="free">
+      <p class="ps-sim-row-name">연차 부여 행 <code>LEAVE_CYCLE</code></p>
+      <p class="ps-sim-row-lock" data-row-lock>잠금 없음</p>
+      <p class="ps-sim-row-queue" data-row-queue>&nbsp;</p>
+      <p class="ps-sim-row-left">잔여 연차 <span class="ps-sim-example">예시</span> <span data-row-left>2일</span></p>
+    </div>
+  </div>
+
+  <p class="ps-sim-say" data-sim-say aria-live="polite">같은 직원이 같은 날짜 휴가 4건을 동시에 상신합니다.</p>
+  <p class="ps-sim-result" data-sim-result></p>
+
+  <dl class="ps-sim-rules" data-sim-rules>
+    <div><dt>잠금 순서</dt><dd>상신은 연차 행, 최종 승인은 문서 행 → 연차 행</dd></div>
+    <div><dt>대기 제한</dt><dd>결재 문서 잠금 <code>FOR UPDATE ... WAIT 5</code>: 5초를 넘기면 409 Conflict로 안내</dd></div>
+  </dl>
+</div>
+
+<script>
+  type Lane = [state: string, label: string];
+  type Step = { say: string; lanes: Lane[] | Lane; lock: string; queue?: string; left?: string; result?: string; rules?: boolean };
+
+  const all = (s: string, l: string): Lane => [s, l];
+  const STEPS: Record<'none' | 'lock', Step[]> = {
+    none: [
+      { say: '같은 직원이 같은 날짜 휴가 4건을 동시에 상신합니다.', lanes: all('arrive', '도착'), lock: '잠금 없음' },
+      { say: '잠금 없이 네 요청이 같은 시점의 잔여 연차와 날짜 겹침을 함께 조회합니다.', lanes: all('check', '조회 중'), lock: '잠금 없음 · 동시 조회' },
+      { say: '아직 아무도 커밋하지 않아 네 요청 모두 "겹침 없음"으로 판단합니다.', lanes: all('pass', '검사 통과'), lock: '잠금 없음' },
+      { say: '네 요청이 모두 저장됩니다. 같은 날짜 휴가 문서가 중복 상신됩니다.', lanes: all('dup', '상신됨'), lock: '잠금 없음', result: '결과: 4건 모두 상신 (중복)' },
+    ],
+    lock: [
+      { say: '같은 직원이 같은 날짜 휴가 4건을 동시에 상신합니다.', lanes: all('arrive', '도착'), lock: '잠금 없음' },
+      { say: 'A가 lockLeaveForSubmit으로 연차 부여 행을 먼저 잠급니다. B·C·D는 같은 행 앞에서 줄을 섭니다.', lanes: [['hold', '잠금 보유'], ['wait', '대기'], ['wait', '대기'], ['wait', '대기']], lock: 'A가 잠금', queue: '대기: B · C · D' },
+      { say: 'A는 잠금을 쥔 채 최신 잔여 연차와 날짜 겹침을 다시 검사하고 문서를 저장합니다.', lanes: [['hold', '재검사 · 저장'], ['wait', '대기'], ['wait', '대기'], ['wait', '대기']], lock: 'A가 잠금', queue: '대기: B · C · D' },
+      { say: 'A가 커밋하며 잠금을 풉니다. 다음 차례인 B가 잠금을 얻어 다시 검사합니다.', lanes: [['ok', '상신됨'], ['hold', '재검사'], ['wait', '대기'], ['wait', '대기']], lock: 'B가 잠금', queue: '대기: C · D', left: '1일' },
+      { say: 'B는 A가 저장한 같은 날짜 휴가와 겹쳐 상신되지 않습니다. C·D도 차례로 같은 검사에서 걸러집니다.', lanes: [['ok', '상신됨'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐']], lock: '잠금 없음', left: '1일', result: '결과: 1건만 상신' },
+      { say: '최종 승인도 문서 행 → 연차 행 순서로 같은 줄에 섭니다. 결재 문서 잠금은 최대 5초만 기다리고, 넘기면 409로 안내합니다.', lanes: [['ok', '상신됨'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐']], lock: '잠금 없음', left: '1일', result: '결과: 1건만 상신', rules: true },
+    ],
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ps-sim]')) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const lanes = [...root.querySelectorAll<HTMLElement>('[data-lane]')];
+    const play = q<HTMLButtonElement>('[data-sim="play"]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let mode: 'none' | 'lock' = 'none';
+    let step = 0;
+    let timer: number | undefined;
+
+    const render = () => {
+      const s = STEPS[mode][step];
+      root.dataset.mode = mode;
+      root.dataset.step = String(step);
+      lanes.forEach((el, i) => {
+        const [state, label] = (Array.isArray(s.lanes[0]) ? (s.lanes as Lane[])[i] : (s.lanes as Lane));
+        el.dataset.state = state;
+        el.querySelector('[data-lane-state]')!.textContent = label;
+      });
+      q('.ps-sim-row').dataset.rowState = s.lock.startsWith('잠금 없음') ? 'free' : 'held';
+      q('[data-row-lock]').textContent = s.lock;
+      q('[data-row-queue]').innerHTML = s.queue ?? '&nbsp;';
+      q('[data-row-left]').textContent = s.left ?? '2일';
+      q('[data-sim-say]').textContent = s.say;
+      q('[data-sim-result]').textContent = s.result ?? '';
+      q('[data-sim-rules]').toggleAttribute('data-on', !!s.rules);
+      q('[data-sim-count]').textContent = `단계 ${step + 1} / ${STEPS[mode].length}`;
+      root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modeBtn === mode)));
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = undefined;
+      play.setAttribute('aria-pressed', 'false');
+      play.textContent = '재생';
+    };
+    const next = () => {
+      if (step < STEPS[mode].length - 1) step += 1;
+      else stop();
+      render();
+    };
+
+    play.addEventListener('click', () => {
+      if (timer) return stop();
+      if (step === STEPS[mode].length - 1) step = 0;
+      render();
+      timer = window.setInterval(next, 2400);
+      play.setAttribute('aria-pressed', 'true');
+      play.textContent = '일시정지';
+    });
+    q('[data-sim="next"]').addEventListener('click', () => { stop(); next(); });
+    q('[data-sim="reset"]').addEventListener('click', () => { stop(); step = 0; render(); });
+    const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]')];
+    modeButtons.forEach((b, i) => {
+      b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
+      const pick = () => { stop(); mode = b.dataset.modeBtn as 'none' | 'lock'; step = 0; render(); modeButtons.forEach((o) => (o.tabIndex = o === b ? 0 : -1)); };
+      b.addEventListener('click', pick);
+      b.addEventListener('keydown', (ev) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
+        ev.preventDefault();
+        const o = modeButtons[(i + 1) % modeButtons.length];
+        o.focus();
+        o.click();
+      });
+    });
+    // 움직임 줄이기: 자동 재생 버튼을 숨기고 단계 버튼만 남긴다
+    const syncReduced = () => { if (reduced.matches) stop(); play.hidden = reduced.matches; };
+    reduced.addEventListener('change', syncReduced);
+    syncReduced();
+    q('[data-sim-controls]').hidden = false;
+    render();
+  }
+</script>

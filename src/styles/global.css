@@ -14,6 +14,8 @@
 
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -320,5 +322,217 @@
 @media (min-width: 640px) {
   .project-detail .pd-feature-details > div {
     grid-template-columns: 6rem minmax(0, 1fr);
+  }
+}
+
+/* 홈 페이지: scroll-padding-top으로 고정 헤더(3.5rem) 보정 일원화 (섹터 scroll-margin-top 중복 방지) */
+html.home-page {
+  scroll-padding-top: 3.5rem;
+}
+
+.home-page section[id],
+.home-page #projects {
+  scroll-margin-top: 0;
+}
+
+.home-page #stack {
+  scroll-margin-top: 1.5rem;
+}
+
+/* 홈 16:9 섹터 레이아웃 (md 이상 가로형 화면에만 적용, 모바일·세로 화면은 자연 높이) */
+@media (min-width: 768px) and (orientation: landscape) {
+  .home {
+    --sector-h: min(calc(100vw * 9 / 16), calc(100svh - 3.5rem));
+  }
+
+  .home-sector {
+    min-height: var(--sector-h);
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+  }
+
+  .home-sector-inner {
+    margin-block: auto;
+  }
+
+  .home-sector--closing {
+    min-height: max(20rem, calc(var(--sector-h) - 14.5rem));
+  }
+}
+
+@media (min-width: 768px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  html.home-page {
+    scroll-snap-type: y proximity;
+  }
+}
+
+/* 상단 바 홈 섹터 진행 표시 (현재 섹터 밑줄, ink 색) */
+.home-nav-link {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--color-muted);
+  transition: color 150ms ease-out;
+}
+
+.home-nav-link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0.45rem;
+  left: 0;
+  height: 2px;
+  background: var(--color-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--ease-out-expo);
+}
+
+.home-nav-link:hover,
+.home-nav-link:focus-visible,
+.home-nav-link[aria-current="true"] {
+  color: var(--color-ink);
+}
+
+.home-nav-link[aria-current="true"]::after {
+  transform: scaleX(1);
+}
+
+/* 히어로 진입 시퀀스 (JS가 motion-ok 부여 시에만 재생, 기본은 즉시 표시) */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.motion-ok [data-hero-enter] {
+  animation: hero-enter 560ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--stagger, 0) * 85ms);
+}
+
+/* 스크롤 등장 (공용 data-reveal: JS가 pending 지정한 요소만 숨겼다가 표시) */
+html.motion-ok [data-reveal][data-reveal-state="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+html.motion-ok [data-reveal] {
+  transition:
+    opacity 460ms var(--ease-out-expo),
+    transform 460ms var(--ease-out-expo);
+}
+
+html.motion-ok [data-reveal][data-reveal-delay="1"] {
+  transition-delay: 70ms;
+}
+
+html.motion-ok [data-reveal][data-reveal-delay="2"] {
+  transition-delay: 140ms;
+}
+
+html.motion-ok [data-reveal][data-reveal-delay="3"] {
+  transition-delay: 210ms;
+}
+
+/* 히어로 CTA 및 프로젝트 섹터 호버·포커스 모션 (히트 박스 고정, 내부 프레임·화살표만 이동) */
+.cta-primary .cta-arrow {
+  transition: translate 200ms var(--ease-out-expo);
+}
+
+.cta-primary:hover .cta-arrow,
+.cta-primary:focus-visible .cta-arrow {
+  translate: 0 2px;
+}
+
+.project-media-frame {
+  transition:
+    transform 260ms var(--ease-out-expo),
+    border-color 200ms ease-out,
+    box-shadow 260ms var(--ease-out-expo);
+}
+
+.project-media:hover .project-media-frame,
+.project-sector-card:has(.project-title-link:hover, .project-title-link:focus-visible, .project-cta:hover, .project-cta:focus-visible) .project-media-frame {
+  transform: translate3d(0, -4px, 0);
+  border-color: var(--color-muted);
+  box-shadow: 0 10px 22px -14px rgb(24 24 27 / 0.18);
+}
+
+.project-cta-arrow,
+.project-ext-arrow {
+  transition: translate 200ms var(--ease-out-expo);
+}
+
+.project-cta:hover .project-cta-arrow,
+.project-cta:focus-visible .project-cta-arrow,
+.project-sector-card:has(.project-media:hover) .project-cta-arrow {
+  translate: 4px 0;
+}
+
+.project-ext:hover .project-ext-arrow,
+.project-ext:focus-visible .project-ext-arrow {
+  translate: 2px -2px;
+}
+
+/* 모션 축소 및 인쇄 시 모든 움직임 제거, 내용 즉시 표시 */
+@media (prefers-reduced-motion: reduce) {
+  html.home-page {
+    scroll-snap-type: none;
+  }
+
+  html.motion-ok [data-hero-enter] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html.motion-ok [data-reveal],
+  html.motion-ok [data-reveal][data-reveal-state="pending"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .home-nav-link,
+  .home-nav-link::after,
+  .cta-primary .cta-arrow,
+  .project-media-frame,
+  .project-cta-arrow,
+  .project-ext-arrow {
+    transition: none !important;
+  }
+
+  .project-media:hover .project-media-frame,
+  .project-sector-card:has(.project-title-link:hover, .project-title-link:focus-visible, .project-cta:hover, .project-cta:focus-visible) .project-media-frame {
+    transform: none;
+  }
+
+  .cta-primary:hover .cta-arrow,
+  .cta-primary:focus-visible .cta-arrow,
+  .project-cta:hover .project-cta-arrow,
+  .project-cta:focus-visible .project-cta-arrow,
+  .project-sector-card:has(.project-media:hover) .project-cta-arrow,
+  .project-ext:hover .project-ext-arrow,
+  .project-ext:focus-visible .project-ext-arrow {
+    translate: none;
+  }
+}
+
+@media print {
+  [data-hero-enter],
+  [data-reveal],
+  [data-reveal][data-reveal-state="pending"] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

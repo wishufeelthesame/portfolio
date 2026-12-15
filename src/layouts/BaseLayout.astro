@@ -5,15 +5,21 @@ import Head from '../components/Head.astro';
 interface Props {
   title: string;
   description: string;
+  htmlClass?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, htmlClass } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class={htmlClass}>
   <head>
     <Head title={title} description={description} />
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-ok');
+      }
+    </script>
   </head>
   <body class="min-h-screen bg-paper text-ink">
     <a
@@ -23,5 +29,8 @@ const { title, description } = Astro.props;
       본문으로 건너뛰기
     </a>
     <slot />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

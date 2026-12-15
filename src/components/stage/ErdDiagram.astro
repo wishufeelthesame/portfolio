@@ -1,0 +1,75 @@
+---
+// 상세 페이지 전용 ERD. 인쇄용 print/DataGroup.astro 와 같은 그림에 호버·포커스·탭 강조를 더한다.
+import type { PdfErd } from '../../types/pdf';
+
+interface Props {
+  diagram: PdfErd;
+  id: string;
+}
+
+const { diagram, id } = Astro.props;
+const arrow = `ps-erd-arrow-${id}`;
+const W = 280;
+const H = 133;
+
+// 관계 경로의 시작·끝 점이 닿는 테이블을 찾아 연결을 만든다 (데이터에 from/to 가 없어서)
+const ends = (path: string) => {
+  let x = 0, y = 0;
+  const pts: [number, number][] = [];
+  for (const [, cmd, n] of path.matchAll(/([MHV])\s*([\d.]+(?:\s+[\d.]+)?)/g)) {
+    const v = n.split(/\s+/).map(Number);
+    if (cmd === 'M') [x, y] = v;
+    else if (cmd === 'H') x = v[0];
+    else y = v[0];
+    pts.push([x, y]);
+  }
+  return [pts[0], pts[pts.length - 1]];
+};
+const tableAt = ([px, py]: [number, number]) => {
+  const t = diagram.tables.find(({ position: [x, y] }) => px >= x - 2 && px <= x + W + 2 && py >= y - 2 && py <= y + H + 2);
+  if (!t) throw new Error(`ERD ${id}: 관계 끝점 ${px},${py} 에 닿는 테이블 없음`);
+  return t;
+};
+const relations = diagram.relations.map((r) => {
+  const [a, b] = ends(r.path);
+  return { ...r, from: tableAt(a).id, to: tableAt(b).id };
+});
+const linked = (t: string) => relations.flatMap((r) => (r.from === t ? [r.to] : r.to === t ? [r.from] : []));
+---
+<div class="ps-erd-wrap" data-ps-graph>
+  <div class="project-detail-erd" role="region" aria-label="데이터 구조 그림, 가로 스크롤">
+    <svg class="ps-erd" viewBox={`0 0 1000 ${diagram.height}`} role="group" aria-label="주요 테이블과 외래키 관계">
+      <defs>
+        <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M0 0 L8 4 L0 8 Z" fill="currentColor" />
+        </marker>
+      </defs>
+      {relations.map(({ path, cardinality, labelAt: [x, y], from, to }) => (
+        <g class="ps-edge" data-from={from} data-to={to}>
+          <path class="ps-erd-edge" d={path} marker-end={`url(#${arrow})`} />
+          <text class="ps-erd-cardinality" x={x} y={y} text-anchor="middle">{cardinality}</text>
+        </g>
+      ))}
+      {diagram.tables.map(({ id: table, label, mine, position: [x, y], columns }) => (
+        <g
+          class:list={['ps-node ps-erd-table', mine && 'ps-erd-mine']}
+          transform={`translate(${x} ${y})`}
+          data-node={table}
+          data-desc={`${table} (${label})${mine ? ' · 본인 기능이 읽고 쓰는 테이블' : ''} · 연결: ${linked(table).join(', ') || '없음'}`}
+          tabindex="0"
+          role="button"
+          aria-label={`${table} ${label}${mine ? ', 본인 담당' : ''}`}
+        >
+          <rect width={W} height={H} rx="4" />
+          <path d={`M0 42 H${W}`} />
+          <text class="ps-erd-name" x="8" y="19">{table}</text>
+          <text class="ps-erd-label" x="8" y="36">{label}</text>
+          {columns.map((column, i) => <text class="ps-erd-column" x="8" y={59 + i * 16}>{column}</text>)}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <p class="ps-graph-desc" data-ps-desc aria-live="polite" data-default="테이블을 가리키거나 탭하면 관계선과 연결된 테이블이 강조됩니다.">테이블을 가리키거나 탭하면 관계선과 연결된 테이블이 강조됩니다.</p>
+</div>
+
+<script>import './ps-graph';</script>

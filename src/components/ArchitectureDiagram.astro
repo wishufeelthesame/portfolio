@@ -3,6 +3,8 @@
 interface Props {
   architectureId: 'gamerin' | 'ieum' | 'none';
   class?: string;
+  /** 상세 페이지 전용: 노드 호버·포커스 강조와 요청 흐름 점. 인쇄(Screen)는 넘기지 않는다 */
+  interactive?: boolean;
 }
 
 interface Box {
@@ -24,6 +26,9 @@ interface Group {
 
 interface Edge {
   d: string;
+  /** 연결된 박스 인덱스 (상세 페이지 강조용) */
+  from: number[];
+  to: number;
   label?: { x: number; y: number; text: string };
 }
 
@@ -38,7 +43,7 @@ interface Diagram {
   edges: Edge[];
 }
 
-const { architectureId, class: className = '' } = Astro.props;
+const { architectureId, class: className = '', interactive = false } = Astro.props;
 
 const LINE = 15;
 const boxHeight = (b: Box) => 30 + LINE * b.lines.length;
@@ -75,12 +80,12 @@ const diagrams: Record<'gamerin' | 'ieum', Diagram> = {
       },
     ],
     edges: [
-      { d: 'M132 168 H148 V78 H163' },
-      { d: 'M248 108 V141' },
-      { d: 'M330 166 H350 V78 H367', label: { x: 354, y: 72, text: '/' } },
-      { d: 'M330 196 H367', label: { x: 334, y: 190, text: '/api' } },
-      { d: 'M460 226 V253' },
-      { d: 'M550 181 H585' },
+      { d: 'M132 168 H148 V78 H163', from: [0], to: 1 },
+      { d: 'M248 108 V141', from: [1], to: 2 },
+      { d: 'M330 166 H350 V78 H367', from: [2], to: 3, label: { x: 354, y: 72, text: '/' } },
+      { d: 'M330 196 H367', from: [2], to: 4, label: { x: 334, y: 190, text: '/api' } },
+      { d: 'M460 226 V253', from: [4], to: 5 },
+      { d: 'M550 181 H585', from: [4], to: 6 },
     ],
   },
   ieum: {
@@ -122,28 +127,39 @@ const diagrams: Record<'gamerin' | 'ieum', Diagram> = {
       { x: 596, y: 150, w: 116, title: 'Oracle DB', lines: ['60 테이블', 'company_id', '멀티테넌트 격리'] },
     ],
     edges: [
-      { d: 'M132 136 H146 V70 H159' },
-      { d: 'M132 162 H146 V185 H159' },
-      { d: 'M338 74 H373' },
-      { d: 'M338 160 H373' },
-      { d: 'M572 92 H593' },
-      { d: 'M654 115 V147' },
+      { d: 'M132 136 H146 V70 H159', from: [0], to: 1 },
+      { d: 'M132 162 H146 V185 H159', from: [0], to: 2 },
+      { d: 'M338 74 H373', from: [1], to: 3 },
+      { d: 'M338 160 H373', from: [2], to: 4 },
+      { d: 'M572 92 H593', from: [3, 4, 5], to: 6 },
+      { d: 'M654 115 V147', from: [6], to: 7 },
     ],
   },
 };
 
 const diagram = architectureId === 'none' ? undefined : diagrams[architectureId];
 const uid = `arch-${architectureId}`;
+const nodeDesc = (b: Box) => `${b.title}: ${b.lines.join(', ')}`;
+const linkNames = (i: number) =>
+  diagram
+    ? diagram.edges.flatMap((e) => (e.to === i ? e.from : e.from.includes(i) ? [e.to] : [])).map((j) => diagram.boxes[j].title)
+    : [];
+// 인터랙티브일 때만 붙는 속성. 인쇄 출력은 그대로 둔다. 동작 스크립트는 상세 페이지의 ErdDiagram 이 싣는다(stage/ps-graph.ts)
+const nodeAttrs = (b: Box, i: number) =>
+  interactive
+    ? { 'data-node': String(i), 'data-desc': `${nodeDesc(b)} · 연결: ${linkNames(i).join(', ')}`, tabindex: '0', role: 'button' as const, 'aria-label': nodeDesc(b), class: 'ps-node' }
+    : {};
+const edgeAttrs = (e: Edge) => (interactive ? { 'data-from': e.from.join(' '), 'data-to': String(e.to), class: 'ps-edge' } : {});
 ---
 
 {
   diagram && (
-    <figure class:list={['arch-figure print-avoid-break', className]}>
+    <figure class:list={['arch-figure print-avoid-break', className]} data-ps-graph={interactive ? '' : undefined}>
       <div class="arch-scroll overflow-x-auto rounded-md border border-rule bg-surface p-3 sm:p-4">
         <svg
           class="arch-svg block h-auto w-full min-w-[600px]"
           viewBox={`0 0 ${diagram.width} ${diagram.height}`}
-          role="img"
+          role={interactive ? 'group' : 'img'}
           aria-labelledby={`${uid}-title ${uid}-desc`}
           style="font-family: var(--font-sans)"
         >
@@ -165,7 +181,7 @@ const uid = `arch-${architectureId}`;
           ))}
 
           {diagram.edges.map((e) => (
-            <g>
+            <g {...edgeAttrs(e)}>
               <path d={e.d} fill="none" stroke="#52525B" stroke-width="1.2" stroke-linejoin="round" marker-end={`url(#${uid}-head)`} />
               {e.label && (
                 <text x={e.label.x} y={e.label.y} fill="#71717A" font-size="9" style="font-family: var(--font-mono)">
@@ -175,8 +191,8 @@ const uid = `arch-${architectureId}`;
             </g>
           ))}
 
-          {diagram.boxes.map((b) => (
-            <g>
+          {diagram.boxes.map((b, i) => (
+            <g {...nodeAttrs(b, i)}>
               <rect
                 x={b.x}
                 y={b.y}
@@ -197,8 +213,22 @@ const uid = `arch-${architectureId}`;
               ))}
             </g>
           ))}
+          {interactive && (
+            <g class="ps-flow" aria-hidden="true">
+              {diagram.edges.map((e, i) => (
+                <circle r="3" class="ps-flow-dot">
+                  <animateMotion dur="2.4s" begin={`-${(i * 0.4).toFixed(1)}s`} repeatCount="indefinite" path={e.d} />
+                </circle>
+              ))}
+            </g>
+          )}
         </svg>
       </div>
+      {interactive && (
+        <p class="ps-graph-desc" data-ps-desc aria-live="polite" data-default="상자에 마우스를 올리거나 Tab으로 이동하면 연결과 설명이 강조됩니다.">
+          상자에 마우스를 올리거나 Tab으로 이동하면 연결과 설명이 강조됩니다.
+        </p>
+      )}
       <figcaption class="arch-caption mt-3 text-[0.8125rem] leading-[1.6] text-meta">{diagram.caption}</figcaption>
     </figure>
   )

@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Arrow from '../components/Arrow.astro';
 import ConfirmationBadge from '../components/ConfirmationBadge.astro';
+import HeroFlow from '../components/HeroFlow.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SkillStack from '../components/SkillStack.astro';
+import StrengthStage from '../components/stage/StrengthStage';
 import { profile } from '../data/profile';
 import { withBase } from '../utils/paths';
 
@@ -13,11 +15,16 @@ const projects = (await getCollection('projects', ({ data }) => data.draft !== t
   (a, b) => a.data.order - b.data.order,
 );
 
+const navLabelForProject = (title: string) => title.replace(/\s*\([^)]*\)$/, '');
+
 const sections = [
+  { id: 'profile', label: '프로필' },
   { id: 'about', label: '소개' },
+  ...projects.map((entry) => ({
+    id: `project-${entry.id}`,
+    label: navLabelForProject(entry.data.title),
+  })),
   { id: 'strengths', label: '핵심 역량' },
-  { id: 'stack', label: '기술 스택' },
-  { id: 'projects', label: '프로젝트' },
 ];
 
 // 소개 2·3열. 대외활동은 수상 아래에 둔다. showIssuer: 자격증·수상은 이름·연도만, 대외활동은 기관명도 표시
@@ -31,25 +38,33 @@ const specColumns = [
   .map((col) => col.filter((list) => list.items.length > 0))
   .filter((col) => col.length > 0);
 
-const wrap = 'mx-auto max-w-[1200px] px-4 md:px-6';
+// 핵심 역량 칸 개념 도식(StrengthStage). profile.coreStrengths 순서와 같다
+const strengthScenes = [
+  { kind: 'lock', label: '개념 도식: 같은 행에 동시에 들어온 두 요청이 행 잠금으로 한 번에 하나씩 처리됩니다' },
+  { kind: 'async', label: '개념 도식: 업로드 요청에 202로 바로 답하고, 검열·인코딩 작업은 큐에서 뒤에 처리됩니다' },
+  { kind: 'guard', label: '개념 도식: 프록시 로그에서 pg_token과 Referer를 지우고, 배포 스크립트가 빌드·기동·검사·재적용을 차례로 실행합니다' },
+] as const;
+
+const wrap = 'mx-auto w-full max-w-[1200px] px-4 md:px-6';
 const h2 = 'text-[1.5rem] leading-[1.25] font-bold tracking-[-0.025em] text-ink md:text-[1.75rem]';
 const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
 ---
 
-<BaseLayout title={`${profile.name} — ${profile.role}`} description={profile.tagline}>
+<BaseLayout title={`${profile.name} — ${profile.role}`} description={profile.tagline} htmlClass="home-page">
   <div class="home min-h-screen bg-paper text-ink">
     <header class="sticky top-0 z-40 border-b border-rule bg-paper">
-      <div class:list={[wrap, 'flex h-14 items-center justify-between gap-4']}>
-        <a href={withBase('/')} class="text-[0.9375rem] font-bold tracking-[-0.01em]">포트폴리오</a>
-        <nav aria-label="섹션 목차">
-          <ul class="flex gap-x-4 text-[0.8125rem] font-medium md:gap-x-6 md:text-[0.875rem]">
+      <div class:list={[wrap, 'flex h-14 items-center justify-between gap-3 md:gap-4']}>
+        <a href={withBase('/')} class="shrink-0 text-[0.9375rem] font-bold tracking-[-0.01em] text-ink">포트폴리오</a>
+        <nav aria-label="섹션 목차" class="min-w-0">
+          <ul class="flex items-center gap-x-3 text-[0.75rem] font-medium sm:gap-x-4 sm:text-[0.8125rem] md:gap-x-6 md:text-[0.875rem]">
             {
-              sections.map((s) => (
+              sections.map((s, i) => (
                 <li>
                   <a
                     href={`#${s.id}`}
                     data-nav
-                    class="whitespace-nowrap text-muted underline-offset-[0.35em] transition-colors duration-150 hover:text-ink aria-[current=true]:text-ink aria-[current=true]:underline"
+                    aria-current={i === 0 ? 'true' : undefined}
+                    class="home-nav-link"
                   >
                     {s.label}
                   </a>
@@ -62,158 +77,204 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
     </header>
 
     <main id="main">
-      <section aria-label="프로필" class:list={[wrap, 'grid gap-y-6 pt-10 pb-10 md:grid-cols-[1.05fr_0.95fr] md:items-end md:gap-x-9 md:pt-14 md:pb-16']}>
-        <div>
-          <h1 class="text-[clamp(64px,10vw,128px)] leading-none font-[850] tracking-[-0.04em] text-ink">{profile.name}</h1>
-          <p class="mt-4 font-mono text-[0.8125rem] leading-[1.5] font-medium text-meta">
-            {profile.englishName} · @{profile.handle}
-          </p>
-        </div>
-        <div>
-          <p class="text-[clamp(20px,3vw,37px)] leading-[1.2] font-bold tracking-[-0.02em] text-ink">{profile.role}</p>
-          <p class="mt-3 text-[1rem] leading-[1.6] text-muted">{profile.tagline}</p>
-          <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.875rem] leading-[1.6]">
-            <dt class="whitespace-nowrap text-meta">Email</dt>
-            <dd class="min-w-0"><a href={`mailto:${profile.email}`} class="link font-mono text-[0.8125rem] break-all">{profile.email}</a></dd>
-            {
-              profile.links.map((l) => (
-                <>
-                  <dt class="whitespace-nowrap text-meta">{l.label}</dt>
-                  <dd class="min-w-0">
-                    {l.href === '#' ? (
-                      <span class="font-mono text-[0.8125rem] text-meta">{l.display}</span>
-                    ) : (
-                      <a
-                        href={withBase(l.href)}
-                        class="link font-mono text-[0.8125rem] break-all"
-                        {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      >
-                        {l.display ?? l.href.replace(/^https?:\/\//, '')}
-                      </a>
-                    )}
-                  </dd>
-                </>
-              ))
-            }
-          </dl>
-          <a href="#projects" class="mt-6 inline-flex min-h-11 items-center gap-1.5 rounded-md bg-accent px-3.5 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-accent-hover">
-            프로젝트 보기
-            <Arrow direction="down" />
-          </a>
-        </div>
-      </section>
-
-      <section id="about" aria-labelledby="about-title" class:list={[wrap, 'scroll-mt-14']}>
-        <div class="border-t border-rule pt-8">
-          <h2 id="about-title" class={h2}>소개</h2>
-          <div class="mt-6 grid gap-y-8 md:grid-cols-3 md:gap-x-10">
+      <!-- 섹터 1: 프로필 (히어로) -->
+      <section id="profile" aria-label="프로필" class="home-sector relative isolate overflow-hidden bg-paper">
+        <HeroFlow />
+        <div class:list={[wrap, 'home-sector-inner relative z-10 py-12 md:py-14']}>
+          <div class="grid gap-y-8 md:grid-cols-[1.08fr_0.92fr] md:items-end md:gap-x-10 lg:gap-x-14">
             <div>
-              <h3 class={h3}>학력</h3>
-              <ul class="mt-2">
+              <h1
+                data-hero-enter
+                style="--stagger:0"
+                class="text-[clamp(64px,9.5vw,128px)] leading-[0.98] font-[850] tracking-[-0.04em] text-ink"
+              >
+                {profile.name}
+              </h1>
+              <p
+                data-hero-enter
+                style="--stagger:0"
+                class="mt-5 font-mono text-[0.8125rem] leading-[1.5] font-medium text-meta"
+              >
+                {profile.englishName} · @{profile.handle}
+              </p>
+            </div>
+
+            <div>
+              <p
+                data-hero-enter
+                style="--stagger:1"
+                class="text-[clamp(22px,2.8vw,37px)] leading-[1.2] font-bold tracking-[-0.02em] text-ink"
+              >
+                {profile.role}
+              </p>
+              <p
+                data-hero-enter
+                style="--stagger:2"
+                class="mt-4 max-w-[46ch] text-[1rem] leading-[1.65] text-muted"
+              >
+                {profile.tagline}
+              </p>
+              <dl
+                data-hero-enter
+                style="--stagger:3"
+                class="mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-rule pt-5 text-[0.875rem] leading-[1.6]"
+              >
+                <dt class="whitespace-nowrap text-meta">Email</dt>
+                <dd class="min-w-0">
+                  <a href={`mailto:${profile.email}`} class="link font-mono text-[0.8125rem] break-all">{profile.email}</a>
+                </dd>
                 {
-                  profile.education.map((ed) => (
-                    <li class="border-b border-rule py-2">
-                      <h4 class="flex flex-wrap items-center gap-2 text-[0.9375rem] leading-[1.6] font-semibold text-ink">
-                        {ed.institution}
-                        {ed.needsConfirmation && <ConfirmationBadge />}
-                      </h4>
-                      <p class="text-[0.8125rem] leading-[1.6] text-muted">{ed.program}</p>
-                      <p class="text-[0.8125rem] leading-[1.6] font-medium text-meta tabular-nums">{ed.period}</p>
-                    </li>
+                  profile.links.map((l) => (
+                    <>
+                      <dt class="whitespace-nowrap text-meta">{l.label}</dt>
+                      <dd class="min-w-0">
+                        {l.href === '#' ? (
+                          <span class="font-mono text-[0.8125rem] text-meta">{l.display}</span>
+                        ) : (
+                          <a
+                            href={withBase(l.href)}
+                            class="link font-mono text-[0.8125rem] break-all"
+                            {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                          >
+                            {l.display ?? l.href.replace(/^https?:\/\//, '')}
+                          </a>
+                        )}
+                      </dd>
+                    </>
                   ))
                 }
-              </ul>
+              </dl>
+              <div data-hero-enter style="--stagger:3" class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <a
+                  href="#projects"
+                  class="cta-primary inline-flex min-h-11 items-center gap-1.5 rounded-md bg-accent px-4 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-accent-hover"
+                >
+                  프로젝트 보기
+                  <Arrow direction="down" class="cta-arrow" />
+                </a>
+                <a href="#about" class="link inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-muted">
+                  소개 · 기술 스택
+                </a>
+              </div>
             </div>
-            {
-              specColumns.map((col) => (
-                <div>
-                  {col.map((list, i) => (
-                    <>
-                      <h3 class:list={[h3, i > 0 && 'mt-6']}>{list.title}</h3>
-                      <ul class="mt-2">
-                        {list.items.map((c) => (
-                          <li class="flex items-baseline justify-between gap-x-4 border-b border-rule py-2">
-                            <div class="min-w-0 flex-1">
-                              <p class="flex flex-wrap items-center gap-2 text-[0.9375rem] leading-[1.6] text-ink">
-                                {c.name}
-                                {c.needsConfirmation && <ConfirmationBadge />}
-                              </p>
-                              {list.showIssuer && <p class="text-[0.8125rem] leading-[1.6] text-muted">{c.issuer}</p>}
-                            </div>
-                            <span class="shrink-0 text-[0.8125rem] font-medium text-meta tabular-nums">{c.date}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ))}
-                </div>
-              ))
-            }
           </div>
         </div>
       </section>
 
-      <section id="strengths" aria-labelledby="strengths-title" class:list={[wrap, 'scroll-mt-14 pt-12 md:pt-16']}>
-        <h2 id="strengths-title" class={h2}>핵심 역량</h2>
-        <ul class="mt-6 grid gap-y-1 md:grid-cols-3 md:gap-x-10">
-          {
-            profile.coreStrengths.map((s) => (
-              <li class="border-t border-rule py-3">
-                <h3 class={h3}>{s.title}</h3>
-                <p class="mt-1 text-[0.875rem] leading-[1.6] text-muted">{s.summary}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
+      <!-- 섹터 2: 소개 + 기술 스택 -->
+      <section id="about" aria-labelledby="about-title" class="home-sector border-t border-rule bg-paper">
+        <div class:list={[wrap, 'home-sector-inner py-12 md:py-12']}>
+          <div data-reveal>
+            <h2 id="about-title" class={h2}>소개</h2>
+            <div class="mt-5 grid gap-y-7 md:grid-cols-3 md:gap-x-8 lg:gap-x-10">
+              <div>
+                <h3 class={h3}>학력</h3>
+                <ul class="mt-2">
+                  {
+                    profile.education.map((ed) => (
+                      <li class="border-b border-rule py-2 md:py-1.5">
+                        <h4 class="flex flex-wrap items-center gap-2 text-[0.9375rem] leading-[1.55] font-semibold text-ink">
+                          {ed.institution}
+                          {ed.needsConfirmation && <ConfirmationBadge />}
+                        </h4>
+                        <p class="text-[0.8125rem] leading-[1.55] text-muted">{ed.program}</p>
+                        <p class="text-[0.8125rem] leading-[1.55] font-medium text-meta tabular-nums">{ed.period}</p>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+              {
+                specColumns.map((col) => (
+                  <div>
+                    {col.map((list, i) => (
+                      <>
+                        <h3 class:list={[h3, i > 0 && 'mt-5']}>{list.title}</h3>
+                        <ul class="mt-2">
+                          {list.items.map((c) => (
+                            <li class="flex items-baseline justify-between gap-x-4 border-b border-rule py-2 md:py-1.5">
+                              <div class="min-w-0 flex-1">
+                                <p class="flex flex-wrap items-center gap-2 text-[0.9375rem] leading-[1.5] text-ink">
+                                  {c.name}
+                                  {c.needsConfirmation && <ConfirmationBadge />}
+                                </p>
+                                {list.showIssuer && <p class="text-[0.8125rem] leading-[1.5] text-muted">{c.issuer}</p>}
+                              </div>
+                              <span class="shrink-0 text-[0.8125rem] font-medium text-meta tabular-nums">{c.date}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ))}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
 
-      <section id="stack" aria-labelledby="stack-title" class:list={[wrap, 'mt-12 scroll-mt-14 pb-16 md:mt-16 md:pb-20']}>
-        <div class="border-t border-rule pt-8">
-          <h2 id="stack-title" class={h2}>기술 스택</h2>
-          <div class="mt-6"><SkillStack groups={profile.skills} dense /></div>
+          <div id="stack" data-reveal data-reveal-delay="1" class="mt-8 border-t border-rule pt-6 md:mt-7 md:pt-6">
+            <h2 id="stack-title" class={h2}>기술 스택</h2>
+            <div class="mt-4 md:mt-5"><SkillStack groups={profile.skills} dense /></div>
+          </div>
         </div>
       </section>
 
-      <!-- 프로젝트 장만 전체 폭 옅은 회색 면 -->
-      <section id="projects" aria-labelledby="projects-title" class="projects-band scroll-mt-14 bg-paper py-10 text-ink md:py-16">
-        <div class={wrap}>
-          <h2 id="projects-title" class="mb-8 text-[clamp(36px,6vw,78px)] leading-[1.1] font-bold tracking-[-0.03em] text-ink">프로젝트</h2>
-          {projects.map((entry, i) => <ProjectCard entry={entry} reverse={i % 2 === 1} />)}
+      <!-- 섹터 3·4: 프로젝트별 16:9 섹터 (옅은 회색 면) -->
+      <div id="projects" class="projects-band border-t border-rule bg-paper text-ink">
+        {
+          projects.map((entry, i) => (
+            <section
+              id={`project-${entry.id}`}
+              aria-labelledby={`project-${entry.id}-title`}
+              class:list={['home-sector', i > 0 && 'border-t border-rule']}
+            >
+              <div class:list={[wrap, 'home-sector-inner py-12 md:py-12']}>
+                <ProjectCard entry={entry} reverse={i % 2 === 1} headingId={`project-${entry.id}-title`} />
+              </div>
+            </section>
+          ))
+        }
+      </div>
+
+      <!-- 섹터 5: 핵심 역량 (+ 하단 공용 푸터와 합쳐 마지막 화면 구성) -->
+      <section
+        id="strengths"
+        aria-labelledby="strengths-title"
+        class="home-sector home-sector--closing border-t border-rule bg-paper"
+      >
+        <div class:list={[wrap, 'home-sector-inner pt-12 pb-4 md:pt-14 md:pb-6']}>
+          <h2 id="strengths-title" data-reveal class={h2}>핵심 역량</h2>
+          <ul class="mt-6 grid gap-y-8 md:mt-8 lg:grid-cols-3 lg:gap-x-10">
+            {
+              profile.coreStrengths.map((s, i) => (
+                <li
+                  data-reveal
+                  data-reveal-delay={String(i)}
+                  class="border-t border-rule pt-4 pb-2 md:max-lg:grid md:max-lg:grid-cols-[320px_1fr] md:max-lg:gap-x-8"
+                >
+                  <StrengthStage client:visible kind={strengthScenes[i].kind} label={strengthScenes[i].label} />
+                  <div>
+                    <h3 class="text-[1.0625rem] leading-[1.45] font-semibold text-ink">{s.title}</h3>
+                    <p class="mt-2 text-[0.9375rem] leading-[1.65] text-muted">{s.summary}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-4 text-[0.75rem] leading-[1.5] text-meta">그림은 실제 화면이 아닌 개념 도식입니다.</p>
+          <Fragment set:html={'<noscript><style>.pst-frame>*{opacity:1!important}.ps-toggle{display:none}</style></noscript>'} />
         </div>
       </section>
-
-
     </main>
     <SiteFooter showPdfLinks />
   </div>
 </BaseLayout>
 
 <style>
-  /* 프로젝트 장만 옅은 회색 면. 나머지 색은 전역 토큰(오프화이트·차콜·파랑 하나) 그대로 */
+  /* 프로젝트 섹터만 옅은 회색 면. 나머지 색은 전역 토큰(오프화이트·차콜·파랑 하나) 그대로 */
   .projects-band {
     --color-paper: #f4f4f5;
     /* 회색 면 위 작은 글씨 대비 4.5:1 확보(#71717A는 4.40:1) */
     --color-meta: #52525b;
   }
 </style>
-
-<script>
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-nav]'));
-  const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        links.forEach((a) => a.removeAttribute('aria-current'));
-        byId.get(entry.target.id)?.setAttribute('aria-current', 'true');
-      }
-    },
-    { rootMargin: '-30% 0px -60% 0px' },
-  );
-
-  byId.forEach((_, id) => {
-    const section = document.getElementById(id);
-    if (section) observer.observe(section);
-  });
-</script>

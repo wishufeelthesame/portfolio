@@ -1,0 +1,312 @@
+---
+type Pt = [number, number];
+
+interface Route {
+  id: string;
+  pts: Pt[];
+  dot?: { duration: number; delay: number };
+}
+
+// 데스크톱 1600x900 직각 경로 10개 + 요청 점 8개.
+// 텍스트 밀집 영역(좌측 이름, 우측 직무·소개·CTA)을 피해 상단·하단 통로, 중앙 거터(x=796), 좌상단 여백, 좌우 외곽 레일로 우회한다.
+const desktopRoutes: Route[] = [
+  {
+    id: 'p1',
+    pts: [[0, 118], [796, 118], [796, 798], [1600, 798]],
+    dot: { duration: 20, delay: -4 },
+  },
+  {
+    id: 'p2',
+    pts: [[0, 64], [540, 64], [540, 118], [1160, 118], [1160, 64], [1600, 64]],
+    dot: { duration: 17, delay: -9 },
+  },
+  {
+    id: 'p3',
+    pts: [[0, 228], [360, 228], [360, 168], [960, 168], [960, 118], [1600, 118]],
+    dot: { duration: 18, delay: -13 },
+  },
+  {
+    id: 'p4',
+    pts: [[152, 0], [152, 228], [32, 228], [32, 744], [640, 744], [640, 798], [1600, 798]],
+    dot: { duration: 22, delay: -2 },
+  },
+  {
+    id: 'p5',
+    pts: [[1600, 846], [980, 846], [980, 744], [340, 744], [340, 846], [0, 846]],
+    dot: { duration: 19, delay: -11 },
+  },
+  {
+    id: 'p6',
+    pts: [[1340, 0], [1340, 168], [1564, 168], [1564, 744], [1600, 744]],
+    dot: { duration: 15, delay: -6 },
+  },
+  {
+    id: 'p7',
+    pts: [[420, 0], [420, 168], [620, 168], [620, 264], [796, 264], [796, 620]],
+    dot: { duration: 16, delay: -1 },
+  },
+  {
+    id: 'p8',
+    pts: [[1160, 0], [1160, 118], [796, 118], [796, 744], [240, 744], [240, 900]],
+    dot: { duration: 21, delay: -14 },
+  },
+  {
+    id: 'p9',
+    pts: [[220, 0], [220, 118], [360, 118], [360, 264], [540, 264], [540, 168]],
+  },
+  {
+    id: 'p10',
+    pts: [[1020, 900], [1020, 798], [1340, 798], [1340, 744], [1564, 744], [1564, 900]],
+  },
+];
+
+// 분기점 마커(정적 소량)
+const desktopNodes: Pt[] = [
+  [360, 168],
+  [540, 118],
+  [620, 264],
+  [796, 118],
+  [796, 264],
+  [796, 744],
+  [960, 168],
+  [1160, 118],
+  [1340, 168],
+  [1340, 798],
+];
+
+// 모바일(<768px): 상단·하단·우측 여백 가장자리 정적 4선 (텍스트 영역 우회, 애니메이션 없음)
+const mobilePaths: string[] = [
+  'M 0 24 H 284 V 48 H 400',
+  'M 340 0 V 48 H 388 V 484 H 400',
+  'M 0 488 H 212 V 506 H 400',
+  'M 128 520 V 488 H 316 V 474 H 400',
+];
+
+const toPathD = (pts: Pt[]) => pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
+
+function pointAtFraction(pts: Pt[], cum: number[], total: number, frac: number): Pt {
+  const target = frac * total;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    if (target <= cum[i + 1] || i === pts.length - 2) {
+      const segLen = cum[i + 1] - cum[i] || 1;
+      const t = Math.max(0, Math.min(1, (target - cum[i]) / segLen));
+      return [
+        pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t,
+        pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t,
+      ];
+    }
+  }
+  return pts[pts.length - 1];
+}
+
+function buildKeyframes(route: Route): string {
+  const { pts, id } = route;
+  const cum: number[] = [0];
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const len = Math.abs(pts[i + 1][0] - pts[i][0]) + Math.abs(pts[i + 1][1] - pts[i][1]);
+    cum.push(cum[i] + len);
+  }
+  const total = cum[cum.length - 1] || 1;
+  const fade = 0.05;
+  const peak = 0.68;
+
+  type Stop = { pct: number; x: number; y: number; op: number };
+  const opacityAt = (frac: number) => {
+    if (frac <= 0 || frac >= 1) return 0;
+    if (frac < fade) return Number(((frac / fade) * peak).toFixed(2));
+    if (frac > 1 - fade) return Number((((1 - frac) / fade) * peak).toFixed(2));
+    return peak;
+  };
+
+  const stops: Stop[] = [];
+  for (let i = 0; i < pts.length; i += 1) {
+    const frac = cum[i] / total;
+    stops.push({ pct: frac * 100, x: pts[i][0], y: pts[i][1], op: opacityAt(frac) });
+  }
+  for (const frac of [fade, 1 - fade]) {
+    const [x, y] = pointAtFraction(pts, cum, total, frac);
+    stops.push({ pct: frac * 100, x, y, op: peak });
+  }
+
+  stops.sort((a, b) => a.pct - b.pct);
+  const deduped: Stop[] = [];
+  for (const s of stops) {
+    const prev = deduped[deduped.length - 1];
+    if (prev && Math.abs(prev.pct - s.pct) < 0.15) continue;
+    deduped.push(s);
+  }
+
+  const frames = deduped
+    .map(
+      (s) =>
+        `${s.pct.toFixed(2)}% { transform: translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px); opacity: ${s.op}; }`,
+    )
+    .join('\n');
+
+  return `@keyframes hero-flow-${id} {\n${frames}\n}`;
+}
+
+const keyframeCss = desktopRoutes
+  .filter((r) => r.dot)
+  .map((r) => buildKeyframes(r))
+  .join('\n');
+---
+
+<div class="hero-flow pointer-events-none absolute inset-0 z-0 overflow-hidden select-none" aria-hidden="true" data-hero-flow data-flow-active="false">
+  <!-- 데스크톱(>=768px): 직각 경로 10선 + 분기 마커 + 요청 점 8개 -->
+  <svg
+    class="hero-flow-svg hero-flow-svg--desktop"
+    viewBox="0 0 1600 900"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    focusable="false"
+  >
+    <g class="hero-flow-lines">
+      {
+        desktopRoutes.map((r) => (
+          <path
+            class="hero-flow-path"
+            data-flow-path
+            data-pts={r.pts.flat().join(' ')}
+            d={toPathD(r.pts)}
+            vector-effect="non-scaling-stroke"
+          />
+        ))
+      }
+    </g>
+
+    <g class="hero-flow-nodes">
+      {
+        desktopNodes.map(([x, y]) => (
+          <rect class="hero-flow-node" x={x - 2.25} y={y - 2.25} width="4.5" height="4.5" vector-effect="non-scaling-stroke" />
+        ))
+      }
+    </g>
+
+    <g class="hero-flow-dots">
+      {
+        desktopRoutes.map(
+          (r) =>
+            r.dot && (
+              <circle
+                class="hero-flow-dot"
+                cx="0"
+                cy="0"
+                r="2.7"
+                style={`--flow-name: hero-flow-${r.id}; --flow-dur: ${r.dot.duration}s; --flow-delay: ${r.dot.delay}s;`}
+              />
+            ),
+        )
+      }
+    </g>
+  </svg>
+
+  <!-- 모바일(<768px): 상하 가장자리 정적 4선 -->
+  <svg
+    class="hero-flow-svg hero-flow-svg--mobile"
+    viewBox="0 0 400 520"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    focusable="false"
+  >
+    <g class="hero-flow-lines">
+      {mobilePaths.map((d) => <path class="hero-flow-path" d={d} vector-effect="non-scaling-stroke" />)}
+    </g>
+  </svg>
+</div>
+
+<style is:global set:html={keyframeCss}></style>
+
+<style is:global>
+  .hero-flow-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-flow-svg--desktop {
+    display: none;
+  }
+
+  .hero-flow-svg--mobile {
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .hero-flow-svg--desktop {
+      display: block;
+    }
+
+    .hero-flow-svg--mobile {
+      display: none;
+    }
+  }
+
+  .hero-flow-path {
+    stroke: var(--color-ink);
+    stroke-width: 1;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    opacity: 0.09;
+    transition: opacity 240ms ease-out;
+  }
+
+  .hero-flow-path[data-near="true"] {
+    opacity: 0.22;
+  }
+
+  .hero-flow-node {
+    fill: var(--color-paper);
+    stroke: var(--color-ink);
+    stroke-width: 1;
+    opacity: 0.16;
+  }
+
+  /* 기본(JS 꺼짐·모바일·reduced-motion): 선만 보이고 점은 정지·비표시 */
+  .hero-flow-dot {
+    fill: var(--color-accent);
+    opacity: 0;
+    animation: none;
+  }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    html.motion-ok .hero-flow .hero-flow-dot {
+      animation-name: var(--flow-name);
+      animation-duration: var(--flow-dur);
+      animation-delay: var(--flow-delay);
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      animation-fill-mode: both;
+      animation-play-state: paused;
+    }
+
+    html.motion-ok .hero-flow[data-flow-active="true"] .hero-flow-dot {
+      animation-play-state: running;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-flow-path {
+      transition: none !important;
+    }
+
+    .hero-flow-path[data-near="true"] {
+      opacity: 0.09;
+    }
+
+    .hero-flow-dot {
+      animation: none !important;
+      opacity: 0 !important;
+    }
+  }
+
+  @media print {
+    .hero-flow {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/hero-flow';
+</script>
