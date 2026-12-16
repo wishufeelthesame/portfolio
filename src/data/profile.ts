@@ -36,10 +36,17 @@ export const profile: ProfileData = {
       items: [
         { name: 'Java', icon: '/icons/skills/java.svg' },
         { name: 'Spring Boot', icon: '/icons/skills/spring.svg' },
-        // Spring Data는 Spring 프로젝트라 같은 아이콘을 씀 (skill-icons에 JPA 전용 아이콘 없음)
+        // Spring MVC·Spring Security·Spring Data는 Spring 프로젝트라 같은 아이콘을 씀 (skill-icons에 JPA 전용 아이콘 없음)
+        { name: 'Spring MVC', icon: '/icons/skills/spring.svg' },
+        { name: 'Spring Security', icon: '/icons/skills/spring.svg' },
         { name: 'Spring Data JPA', icon: '/icons/skills/spring.svg' },
+        // jwt.io 공식 로고(https://jwt.io/img/pic_logo.svg)를 skill-icons와 같은 타일에 얹음
+        { name: 'JWT', icon: '/icons/skills/jwt.svg' },
+        { name: 'Flyway', icon: '/icons/skills/flyway.svg' },
         { name: 'MyBatis', icon: '/icons/skills/mybatis.svg' },
         { name: 'JUnit 5', icon: '/icons/skills/junit5.svg' },
+        // Apache 공식 로고(https://www.apache.org/logos/originals/tomcat.svg)를 skill-icons와 같은 타일에 얹음
+        { name: 'Tomcat', icon: '/icons/skills/tomcat.svg' },
       ],
     },
     {
@@ -67,6 +74,9 @@ export const profile: ProfileData = {
         { name: 'TypeScript', icon: '/icons/skills/typescript.svg' },
         { name: 'React', icon: '/icons/skills/react.svg' },
         { name: 'Next.js', icon: '/icons/skills/nextjs.svg' },
+        { name: 'Tailwind CSS', icon: '/icons/skills/tailwindcss.svg' },
+        // skill-icons에 JSP 아이콘 없음, Java 로고를 같이 씀
+        { name: 'JSP / JSTL', icon: '/icons/skills/java.svg' },
       ],
     },
   ],

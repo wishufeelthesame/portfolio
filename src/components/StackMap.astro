@@ -1,0 +1,224 @@
+---
+// 홈 기술 스택: 레이어 카드 4장. 오른쪽 위 프로젝트 이름에 커서·키보드 포커스를 두면 그 프로젝트 기술만 남고 나머지는 흐려진다.
+// 기본은 모두 표시. 글자는 레이어 이름·기술 이름·프로젝트 이름뿐. 기술–프로젝트 연결은 사용자 확정표.
+import { getCollection } from 'astro:content';
+import type { SkillGroup, SkillItem } from '../types/profile';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  groups: SkillGroup[];
+}
+const { groups } = Astro.props;
+
+const byName = new Map<string, SkillItem>(groups.flatMap((g) => g.items.map((i) => [i.name, i] as const)));
+const pick = (names: string[]) =>
+  names.map((n) => {
+    const item = byName.get(n);
+    if (!item) throw new Error(`StackMap: profile.skills 에 '${n}' 없음`);
+    return item;
+  });
+
+const LAYERS = [
+  { name: '프론트엔드', items: pick(['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'JSP / JSTL']) },
+  {
+    name: '백엔드',
+    items: pick(['Java', 'Spring Boot', 'Spring MVC', 'Spring Security', 'Spring Data JPA', 'JWT', 'Flyway', 'MyBatis', 'JUnit 5', 'Tomcat']),
+  },
+  { name: '데이터베이스', items: pick(['PostgreSQL', 'Oracle DB']) },
+  { name: '인프라', items: pick(['nginx', 'Docker', 'Oracle Cloud (OCI)', 'AWS (EC2)', 'GitHub Actions', 'Git']) },
+];
+// profile.skills 는 모두 카드 위에 있어야 한다(새 항목이 빠지면 빌드에서 알린다)
+const placed = new Set(LAYERS.flatMap((l) => l.items).map((i) => i.name));
+const missing = [...byName.keys()].filter((n) => !placed.has(n));
+if (missing.length) throw new Error(`StackMap: 카드에 자리 없는 기술 ${missing.join(', ')}`);
+
+// 기술별 사용 프로젝트: 사용자 확정표. AWS (EC2)는 연결 없음
+const G = 'gamerin';
+const I = 'ieum';
+const USED: Record<string, string[]> = {
+  'Next.js': [G], React: [G], TypeScript: [G], 'Tailwind CSS': [G], 'JSP / JSTL': [I],
+  Java: [G, I], 'Spring Boot': [G], 'Spring MVC': [I], 'Spring Security': [G, I], 'Spring Data JPA': [G],
+  JWT: [G], Flyway: [G], MyBatis: [I], 'JUnit 5': [G, I], Tomcat: [I],
+  PostgreSQL: [G], 'Oracle DB': [I],
+  nginx: [G], Docker: [G], 'Oracle Cloud (OCI)': [G], 'GitHub Actions': [G, I], Git: [G, I],
+};
+
+const projects = (await getCollection('projects', ({ data }) => data.draft !== true))
+  .filter((p) => p.id === G || p.id === I)
+  .sort((a, b) => a.data.order - b.data.order); // 홈 프로젝트 섹터 순서
+---
+
+<div class="sp" data-stack-path>
+  <div class="sp-head">
+  <ul class="sp-projects">
+    {projects.map((p) => (
+      <li><a href={`#project-${p.id}`} data-project={p.id}>{p.data.title}</a></li>
+    ))}
+  </ul>
+  <button type="button" class="sp-pause" aria-label="애니메이션 일시정지" aria-pressed="false" hidden>
+    <svg viewBox="0 0 16 16" width="9" height="9" aria-hidden="true"><path d="M4.5 3h2.25v10H4.5zM9.25 3h2.25v10H9.25z" fill="currentColor" /></svg>
+  </button>
+  </div>
+
+  <div class="sp-layers">
+    <!-- 순환 루프: 카드 위를 지나는 네온 막대. 큰 화면·호버 기기·모션 허용일 때만 보인다 -->
+    <div class="sp-track" aria-hidden="true"><span class="sp-dot"></span></div>
+    {LAYERS.map((layer, i) => (
+      <section class="sp-layer" aria-labelledby={`sp-layer-${i}`}>
+        <h3 id={`sp-layer-${i}`} class="sp-name">{layer.name}</h3>
+        <ul class="sp-techs">
+          {layer.items.map((item) => (
+            <li class="sp-tech" data-p={(USED[item.name] ?? []).join(' ')}>
+              <img src={withBase(item.icon)} alt="" aria-hidden="true" width="18" height="18" loading="eager" decoding="sync" />
+              <span class="sp-tech__name" translate="no">{item.name}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .sp { position: relative; }
+  .sp ul { list-style: none; margin: 0; padding: 0; }
+  .sp h3, .sp p { margin: 0; }
+
+  .sp-head { display: flex; justify-content: flex-end; align-items: center; gap: 1.25rem; margin: 0 0 0.75rem; }
+  .sp-projects { display: flex; gap: 1.25rem; font-size: 0.875rem; line-height: 1.5; }
+  .sp-projects a {
+    font-weight: 600; color: var(--color-muted); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px;
+    transition: color 160ms ease, text-decoration-color 160ms ease;
+  }
+  .sp-projects a[data-on] { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+
+  .sp-layers { position: relative; display: grid; gap: 1.25rem; }
+  .sp-layer { position: relative; transition: border-color 240ms ease, box-shadow 240ms ease; padding: 0.875rem 1rem 0.5rem; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); }
+  .sp-name { margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.5; font-weight: 600; color: var(--color-ink); }
+  .sp-tech {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; max-width: 100%; margin: 0 0.875rem 0.5rem 0;
+    vertical-align: top; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.5; font-weight: 500; color: var(--color-ink);
+    transition: opacity 200ms ease;
+  }
+  .sp-tech img { flex-shrink: 0; }
+
+  /* 프로젝트 이름에 커서·포커스: 그 프로젝트가 안 쓴 기술은 흐리게.
+     shortcut: 프로젝트 두 개를 선택자에 적음, 프로젝트가 늘면 선택자도 늘린다 */
+  .sp[data-project='gamerin'] .sp-tech:not([data-p~='gamerin']),
+  .sp[data-project='ieum'] .sp-tech:not([data-p~='ieum']) { opacity: 0.3; }
+
+  /* 레이어 사이 연결: 세로 배치는 짧은 세로선, 네 칸 가로 배치는 칸 사이 가로선 */
+  .sp-layer:not(:last-child)::after { content: ''; position: absolute; left: 1.5rem; bottom: calc(-1.25rem - 1px); width: 1px; height: 1.25rem; background: #a1a1aa; }
+  @media (min-width: 768px) {
+    .sp-layers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sp-layer:not(:last-child)::after { display: none; }
+  }
+  @media (min-width: 1024px) {
+    .sp-layers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sp-layer:not(:last-child)::after { display: block; left: calc(100% + 1px); top: 1.55rem; bottom: auto; width: calc(1.25rem - 2px); height: 1px; }
+  }
+  /* 순환 루프 (스크립트가 점을 움직인다) */
+  .sp-track, .sp-pause { display: none; }
+  .sp-pause {
+    place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--color-rule); border-radius: 50%;
+    background: var(--color-surface); color: var(--color-muted); cursor: pointer;
+  }
+  .sp-pause:hover { color: var(--color-ink); }
+  .sp-pause:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  /* ㅜㅜㅜㅜ: 카드 위 가로 레일 하나에 카드마다 세로 선을 내려 잇는다. 레일 위로 네온 막대가 지난다.
+     사용자 요청(사이버펑크 네온)으로 DESIGN.md 그라디언트·그림자·추가 파랑 금지 예외 */
+  @media (hover: hover) and (min-width: 1024px) {
+    :global(html.motion-ok) .sp-head { margin-bottom: 1.75rem; }
+    :global(html.motion-ok) .sp-track { display: block; position: absolute; left: 0; right: 0; top: -15px; height: 1px; background: rgb(29 78 216 / 0.22); pointer-events: none; }
+    :global(html.motion-ok) .sp-pause:not([hidden]) { display: grid; }
+    :global(html.motion-ok) .sp-layer::after { display: none; }
+    :global(html.motion-ok) .sp-layer::before {
+      content: ''; position: absolute; left: 50%; top: -15px; width: 1px; height: 14px; background: rgb(29 78 216 / 0.22);
+      transition: background-color 240ms ease, box-shadow 240ms ease;
+    }
+    :global(html.motion-ok) .sp-layer[data-hot]::before { background: #93c5fd; box-shadow: 0 0 3px #3b82f6, 0 0 8px #1d4ed8; }
+  }
+  /* 네온 막대: 흰 머리 → 밝은 파랑 → 짙은 파랑 꼬리. drop-shadow는 모양을 따라 번져 꼬리 쪽 빛도 같이 옅어진다 */
+  .sp-dot {
+    position: absolute; left: -140px; top: -0.5px; width: 140px; height: 2px; border-radius: 2px; opacity: 0; will-change: transform, opacity;
+    background: linear-gradient(90deg, rgb(29 78 216 / 0), rgb(29 78 216 / 0.7) 45%, #3b82f6 80%, #bfdbfe 96%, #fff);
+    filter: drop-shadow(0 0 1px #93c5fd) drop-shadow(0 0 4px #3b82f6) drop-shadow(0 0 10px #1d4ed8) drop-shadow(0 0 18px rgb(29 78 216 / 0.6));
+  }
+  .sp-dot::after { content: ''; position: absolute; right: -2px; top: -1.5px; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+  .sp-layer[data-hot] {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1px rgb(59 130 246 / 0.35), 0 0 14px rgb(29 78 216 / 0.35), inset 0 0 12px rgb(59 130 246 / 0.1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp-tech, .sp-projects a, .sp-layer { transition: none; }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-stack-path]')) {
+    const names = [...root.querySelectorAll<HTMLElement>('[data-project]')];
+    const show = (name: HTMLElement | null) => {
+      for (const n of names) delete n.dataset.on;
+      delete root.dataset.project;
+      if (!name) return;
+      name.dataset.on = '';
+      root.dataset.project = name.dataset.project!;
+    };
+    for (const n of names) {
+      // 호버 없는 기기는 누르면 바로 프로젝트로 이동하므로 흐림 없이 둔다
+      if (matchMedia('(hover: hover)').matches) {
+        n.addEventListener('pointerenter', () => show(n));
+        n.addEventListener('pointerleave', () => show(null));
+      }
+      n.addEventListener('focus', () => n.matches(':focus-visible') && show(n));
+      n.addEventListener('blur', () => show(null));
+    }
+    cycle(root);
+  }
+
+  // 순환 루프: 네온 막대가 카드 위쪽을 프론트→인프라로 지나며 그 칸 테두리를 켜고, 끝에서 사라졌다 처음에서 다시 나온다
+  function cycle(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('.sp-track');
+    const dot = root.querySelector<HTMLElement>('.sp-dot');
+    const btn = root.querySelector<HTMLButtonElement>('.sp-pause');
+    const cards = [...root.querySelectorAll<HTMLElement>('.sp-layer')];
+    const mq = matchMedia('(hover: hover) and (min-width: 1024px)');
+    if (!track || !dot || !btn || !document.documentElement.classList.contains('motion-ok')) return;
+    const SPEED = 0.2; // px/ms, 한 번 지나가는 데 약 6초
+    const REST = SPEED * 600; // 인프라에서 사라진 뒤 프론트에서 다시 나오기까지 0.6초
+    const BAR = 140; // .sp-dot 너비와 같게
+    const FADE = 140; // 양 끝에서 막대가 나타나고 사라지는 거리(px)
+    let dist = 0, last = 0, raf = 0, paused = false, onscreen = false, hot: HTMLElement | undefined;
+    const path = btn.querySelector('path')!;
+    btn.addEventListener('click', () => {
+      paused = !paused;
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', paused ? '애니메이션 재생' : '애니메이션 일시정지');
+      path.setAttribute('d', paused ? 'M5 2.8v10.4L13 8z' : 'M4.5 3h2.25v10H4.5zM9.25 3h2.25v10H9.25z');
+    });
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = last ? Math.min(t - last, 50) : 0;
+      last = t;
+      if (paused || document.hidden) return;
+      const box = track.getBoundingClientRect();
+      const w = box.width;
+      dist = (dist + dt * SPEED) % (w + REST);
+      const x = Math.min(dist, w), on = dist <= w;
+      dot.style.transform = `translateX(${x}px)`;
+      dot.style.opacity = String(on ? Math.min(1, x / FADE, (w - x) / FADE) : 0);
+      // 막대(머리~꼬리 끝)가 세로 선(카드 가운데)에 걸쳐 있는 동안만 그 카드가 켜진다
+      const next = on ? cards.find((c) => { const r = c.getBoundingClientRect(); const d = box.left + x - (r.left + r.width / 2); return d >= 0 && d <= BAR; }) : undefined;
+      if (next !== hot) { delete hot?.dataset.hot; if (next) next.dataset.hot = ''; hot = next; }
+    };
+    const sync = () => {
+      const run = mq.matches && onscreen;
+      btn.hidden = !mq.matches;
+      if (run && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (!mq.matches && hot) { delete hot.dataset.hot; hot = undefined; }
+    };
+    new IntersectionObserver(([e]) => { onscreen = e.isIntersecting; sync(); }).observe(track.parentElement!);
+    mq.addEventListener('change', sync);
+  }
+</script>
