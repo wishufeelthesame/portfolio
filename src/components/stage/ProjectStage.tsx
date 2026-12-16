@@ -156,14 +156,14 @@ export function GamerinScene({ shots, paused, preview }: SceneProps) {
   )
 }
 
-/* ───────────── 이음: 채팅(안 읽은 수) → 기안 제출 → 결재함 → 문서 상세(결과) (무한 반복) ───────────── */
+/* ───────────── 이음: 채팅 서버 → 기안 제출 → 결재함 → 문서 상세(결과) (무한 반복) ───────────── */
 // 시작(poster)과 반복 시작은 채팅 장면. 사이드바 '결재'로 넘어가 새 기안을 올리고, 문서 상세 결과(체크 두 개)에서 끝난 뒤 채팅으로 되돌아간다.
-// 시나리오: docs/site-motion/project/scenarios.md '이음 수정안' C1.
+// 채팅 시나리오: docs/site-motion/project/ieum-chat-scenarios.md B안.
 // 결재 화면(김서연 계정)과 채팅 화면(박준호 계정)은 다른 계정 스크린샷이라 사이드바 '소통' 배지 수가 다르다(7, 2).
 // 화면을 바꿀 때는 카메라가 사이드바를 먼저 화면 밖으로 옮긴 뒤 크로스페이드해, 두 배지가 바뀌는 순간이 보이지 않게 한다. 헤더(사용자 이름)도 늘 화면 밖.
 
 type IView = 'write' | 'inbox' | 'detail' | 'chat'
-type IS = { view: IView; cam: 0 | 1 | 2 | 3 | 4 | 5 | 6; c1: boolean; c2: boolean; link: boolean; sat: 'approval' | 'chat'; chatLink: boolean; aim: string; satOff: boolean }
+type IS = { view: IView; cam: 0 | 1 | 2 | 3 | 4 | 5 | 6; c1: boolean; c2: boolean; link: boolean; sat: 'approval' | 'rooms' | 'send' | 'verified'; aim: string; satOff: boolean }
 
 const I_SPOTS: Record<string, Spot> = {
   approve: [8, 140, 60, 52, 'chat'], // 채팅 화면 사이드바 '결재'
@@ -172,31 +172,35 @@ const I_SPOTS: Record<string, Spot> = {
   row: [122, 545, 250, 24, 'inbox'], // 휴가 신청서 - 2026-12-10 ~ 2026-12-11
 }
 const I_HISTORY: Spot = [796, 690, 100, 64, 'detail'] // 결재 이력의 승인 줄(연결선 끝)
-const I_BADGE: Spot = [408, 230, 22, 22, 'chat'] // 채팅 방 목록 김서연 방의 안 읽은 수 배지(연결선 끝)
-// 0: 기안 작성, 1: 결재함, 2: 문서 상세, 3: 결재함 오른쪽 위('기안 작성'), 4: 쓰지 않음(예전 '소통' 클릭 자리),
+// 0: 기안 작성, 1: 결재함, 2: 문서 상세, 3: 결재함 오른쪽 위('기안 작성'), 4: 그룹 대화 기록,
 // 5: 채팅 방 목록(사이드바·헤더 밖), 6: 채팅 화면 왼쪽(사이드바 '결재')
 type ICams = [Cam, Cam, Cam, Cam, Cam, Cam, Cam]
 const I_CAMS: Record<Layout, ICams> = {
   wide: [
     { ox: 88, oy: 250, k: 0.6 }, { ox: 88, oy: 110, k: 0.6 }, { ox: 88, oy: 337, k: 0.6 }, { ox: 680, oy: 60, k: 0.6 },
-    { ox: 0, oy: 200, k: 0.6 }, { ox: 96, oy: 80, k: 0.6 }, { ox: 0, oy: 80, k: 0.6 },
+    { ox: 440, oy: 96, k: 0.6 }, { ox: 96, oy: 80, k: 0.6 }, { ox: 0, oy: 80, k: 0.6 },
   ],
   compact: [
     { ox: 370, oy: 300, k: 0.6 }, { ox: 96, oy: 180, k: 0.6 }, { ox: 640, oy: 484, k: 0.6 }, { ox: 1140, oy: 60, k: 0.6 },
-    { ox: 0, oy: 220, k: 0.6 }, { ox: 84, oy: 44, k: 0.6 }, { ox: 0, oy: 80, k: 0.6 },
+    { ox: 440, oy: 96, k: 0.6 }, { ox: 84, oy: 64, k: 0.6 }, { ox: 0, oy: 80, k: 0.6 },
   ],
 }
 // 미리보기 판(704×440)은 40px 더 길어서, 문서 상세 카메라를 올려야 스크린샷 아래 회색 띠가 안 보인다(900 - 378/0.6 = 270)
 const I_CAMS_PREVIEW: ICams = [...I_CAMS.wide]
 I_CAMS_PREVIEW[2] = { ox: 88, oy: 270, k: 0.6 }
-const I_POSTER: IS = { view: 'chat', cam: 5, c1: false, c2: false, link: false, sat: 'chat', chatLink: true, aim: '', satOff: false }
+const I_POSTER: IS = { view: 'chat', cam: 5, c1: false, c2: false, link: false, sat: 'rooms', aim: '', satOff: false }
 const I_REST = { wide: { x: 300, y: 370 }, compact: { x: 70, y: 270 } }
 
-// back: 결과 뒤 채팅(처음 장면)으로 되돌아간다. 한 번 재생하고 결과에서 멈추는 미리보기는 false
-async function ieumScript(a: Act<IS>, lead = 2200, back = true) {
+// 미리보기는 채팅 카드를 조금 짧게 노출하고 결재 결과에서 멈춘다.
+async function ieumScript(a: Act<IS>, preview = false) {
   a.mark('chat')
-  await a.wait(lead)
-  await a.set({ chatLink: false })
+  await a.wait(preview ? 1550 : 1900)
+  await a.set({ sat: 'send', cam: 4 })
+  a.mark('chat-send')
+  await a.wait(preview ? 1550 : 1850)
+  await a.set({ sat: 'verified' })
+  a.mark('chat-verified')
+  await a.wait(preview ? 1650 : 1950)
   await a.wait(350)
   // 사이드바 '결재'로 넘어가 새 기안
   await a.set({ cam: 6 })
@@ -240,16 +244,15 @@ async function ieumScript(a: Act<IS>, lead = 2200, back = true) {
   await a.wait(600)
   await a.set({ c2: true })
   a.mark('done')
-  if (!back) return
+  if (preview) return
   await a.wait(2400)
   // 결과 → 처음(채팅). 두 카메라(2, 5) 모두 사이드바·헤더가 화면 밖이라 배지 수(7, 2)가 바뀌는 순간이 안 보인다
   await a.set({ link: false })
   await a.wait(400)
-  await a.set({ view: 'chat', cam: 5, sat: 'chat' })
+  await a.set({ view: 'chat', cam: 5, sat: 'rooms' })
   await a.wait(500)
   await a.set({ c1: false, c2: false }) // 위성 카드가 채팅 문구로 바뀐 뒤라 체크 풀림이 안 보인다
   await a.wait(700)
-  await a.set({ chatLink: true })
 }
 
 export function IeumScene({ shots, paused, preview }: SceneProps) {
@@ -269,7 +272,6 @@ export function IeumScene({ shots, paused, preview }: SceneProps) {
       {(s, rect, layout) => {
         const cam = (preview ? I_CAMS_PREVIEW : I_CAMS[layout])[s.cam]
         const history = project(I_HISTORY, cam, layout)
-        const badge = project(I_BADGE, cam, layout)
         const sat = rect('sat')
         return (
           <>
@@ -289,21 +291,33 @@ export function IeumScene({ shots, paused, preview }: SceneProps) {
                       <p className="pss-sat-check"><Check on={s.c2} size={16} />일정 등록</p>
                     </span>
                   ),
-                  // ieum.ts features[2].work[3]: 별도 갱신 채널(/chat/updates)로 안 읽은 수 변경 이벤트를 푸시
-                  chat: (
+                  // ieum.ts features[2].role, work[0]
+                  rooms: (
                     <span>
-                      <p className="pss-sat-title">별도 갱신 채널<br />(/chat/updates)</p>
-                      <p className="pss-sat-line">안 읽은 수 변경 이벤트를 푸시</p>
+                      <p className="pss-sat-title">WebSocket 서버와 REST API</p>
+                      <p className="pss-sat-line">1:1 기존 방 재사용 · 그룹 방 생성</p>
+                      <p className="pss-sat-line">참여자 목록 조회 · <span translate="no">company_id</span> 격리</p>
+                    </span>
+                  ),
+                  // ieum.ts features[2].work[1]
+                  send: (
+                    <span>
+                      <p className="pss-sat-title">WebSocket으로 텍스트 메시지를 전송</p>
+                      <p className="pss-sat-line">별도 HTTP API로 10&nbsp;MB 이하 JPG·PNG 이미지를 업로드·저장</p>
+                    </span>
+                  ),
+                  // ieum.ts features[2].outcome
+                  verified: (
+                    <span>
+                      <p className="pss-sat-title">세션별 비동기 대기열 · 메시지 멱등 키</p>
+                      <p className="pss-sat-line">방 전체 지연 위험과 중복 전송을 제거</p>
                     </span>
                   ),
                 }}
               />
             </div>
             {layout === 'wide' && (
-              <>
-                <Connector from={{ x: SAT_X + 16, y: sat.y + sat.height }} to={{ x: SAT_X + 16, y: history.y + 34 }} show={s.link && s.view === 'detail' && s.cam === 2} dots="end" />
-                <Connector from={{ x: SAT_X, y: badge.y + badge.height / 2 }} to={{ x: badge.x + badge.width + 4, y: badge.y + badge.height / 2 }} route="straight" show={s.chatLink && s.view === 'chat'} dots="end" />
-              </>
+              <Connector from={{ x: SAT_X + 16, y: sat.y + sat.height }} to={{ x: SAT_X + 16, y: history.y + 34 }} show={s.link && s.view === 'detail' && s.cam === 2} dots="end" />
             )}
           </>
         )
@@ -320,7 +334,7 @@ const SAT_Y = 72
 type SceneProps = { shots: Record<string, string>; paused?: boolean; preview?: boolean }
 const PREVIEW_H = 440
 const gamerinPreview = (a: Act<GS>) => gamerinScript(a, 400)
-const ieumPreview = (a: Act<IS>) => ieumScript(a, 1000, false)
+const ieumPreview = (a: Act<IS>) => ieumScript(a, true)
 
 export interface ProjectStageProps {
   slug: 'gamerin' | 'ieum'

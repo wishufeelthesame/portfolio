@@ -7,8 +7,16 @@
   .pss-frame { aspect-ratio: auto; max-width: 335px; height: min(300px, calc(100cqw * 300 / 335)); }
   /* 좁은 판은 서버 렌더(넓은 판)를 보이지 않고, 붙은 뒤 좁은 판으로 서서히 나타난다. JS 꺼짐은 [slug].astro 의 noscript 가 보이게 한다 */
   .pss-frame:not([data-ready]) { opacity: 0; }
+  .pss-frame:not([data-ready]) .pss--ieum .pss-sat {
+    left: max(12px, calc(100cqw - 232px));
+    top: 62px;
+    width: min(220px, calc(100cqw - 24px));
+    padding: 12px;
+  }
+  .pss-frame:not([data-ready]) .pss--ieum .pss-sat-title { font-size: 14px; }
   .pss-frame { transition: opacity 360ms ease; }
 }
+.pss-frame:not([data-ready]) .pss--ieum .ss-cursor { visibility: hidden; }
 
 .pss-scene { width: 100%; }
 .pss .ss-stage { overflow: hidden; background: #f4f4f5; }

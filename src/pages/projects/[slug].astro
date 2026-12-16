@@ -52,7 +52,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 // 맨 위 소개 연출(stageshow): 실제 화면 스크린샷만 쓴다. 시나리오: docs/site-motion/project/scenarios.md
 const stageLabels = {
   gamerin: 'GamerIN 소개 영상: 프로필의 인증된 전적에서 멤버십 메뉴로 이동해 AI 주간 전적 리포트를 여는 장면. 결과 화면은 매주 월요일 04:00 KST에 만들어지는 AI 주간 전적 리포트입니다.',
-  ieum: '이음 소개 영상: 휴가 신청서를 제출하면 결재함의 내 순번 대기에 문서가 들어오고, 문서 상세에서 결재 이력을 확인하는 장면. 최종 승인 시 연차 차감과 일정 등록이 이어집니다.',
+  ieum: '이음 소개 영상. 실시간 채팅의 WebSocket 서버와 REST API를 통한 방 관리, 메시지 전송, 세션별 비동기 대기열과 메시지 멱등 키를 소개합니다. 이어서 휴가 신청서를 제출하면 결재함의 내 순번 대기에 문서가 들어오고, 문서 상세에서 결재 이력을 확인합니다. 최종 승인 시 연차 차감과 일정 등록이 이어집니다.',
 } as const;
 const stageSlug = project?.slug;
 const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
