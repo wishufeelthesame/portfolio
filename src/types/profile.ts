@@ -43,7 +43,6 @@ export interface ProfileData {
   role: string;
   tagline: string;
   email: string;
-  phone: string;
   links: LinkItem[];
   coreStrengths: CoreStrength[];
   skills: SkillGroup[];

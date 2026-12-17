@@ -18,7 +18,6 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
     <div>
       <p class="font-semibold text-ink">Contact</p>
       <ul class="mt-2 space-y-1 font-mono wrap-anywhere">
-        <li><a class="link" href={`tel:${profile.phone}`}>{profile.phone}</a></li>
         <li><a class="link" href={`mailto:${profile.email}`}>{profile.email}</a></li>
         {github && <li><a class="link" href={github.href} rel="noopener">{github.display ?? github.href}</a></li>}
       </ul>

@@ -7,7 +7,6 @@ export const profile: ProfileData = {
   role: 'Java / Spring 백엔드 개발자',
   tagline: '직접 만든 서비스를 클라우드에 배포하며 동시성·비동기 문제를 풀어 온 백엔드 개발자입니다.',
   email: 'wishufeelthesame@gmail.com',
-  phone: '',
   links: [
     {
       label: 'GitHub',
