@@ -3,6 +3,24 @@ import logo from '../../assets/projects/ieum-tour/logo-mark.svg';
 import apply from '../../assets/projects/ieum-tour/apply.png';
 import detail from '../../assets/projects/ieum-tour/detail.png';
 import refunds from '../../assets/projects/ieum-tour/refunds.png';
+import beforeLogin from '../../assets/projects/ieum-tour/ba-before-login.png';
+import afterLogin from '../../assets/projects/ieum-tour/ba-after-login.png';
+import beforeSignup from '../../assets/projects/ieum-tour/ba-before-signup.png';
+import afterSignup from '../../assets/projects/ieum-tour/ba-after-signup.png';
+import beforeLoggedin from '../../assets/projects/ieum-tour/ba-before-loggedin.png';
+import afterLoggedin from '../../assets/projects/ieum-tour/ba-after-loggedin.png';
+import beforeMypage from '../../assets/projects/ieum-tour/ba-before-mypage.png';
+import afterMypage from '../../assets/projects/ieum-tour/ba-after-mypage.png';
+import beforeProduct from '../../assets/projects/ieum-tour/ba-before-product.png';
+import afterProduct from '../../assets/projects/ieum-tour/ba-after-product.png';
+import beforeAdminPayment from '../../assets/projects/ieum-tour/ba-before-admin-payment.png';
+import afterAdminPayment from '../../assets/projects/ieum-tour/ba-after-admin-payment.png';
+import beforeAdminDeparture from '../../assets/projects/ieum-tour/ba-before-admin-departure.png';
+import afterAdminDeparture from '../../assets/projects/ieum-tour/ba-after-admin-departure.png';
+import beforeAdminSave from '../../assets/projects/ieum-tour/ba-before-admin-save.png';
+import afterAdminSave from '../../assets/projects/ieum-tour/ba-after-admin-save.png';
+import beforeAdminMobile from '../../assets/projects/ieum-tour/ba-before-admin-mobile.png';
+import afterAdminMobile from '../../assets/projects/ieum-tour/ba-after-admin-mobile.png';
 
 // 사실 근거: 팀 저장소 fds213/ieum-tour-team의 PR·이슈·docs, 본인 작업 기록(2026-12-21 기준)
 // 팀 담당표(AGENTS.md)상 본인 영역: 예약·결제 고객 쪽·금액 계산·좌석 잠금 방식·조회 확인·환불(C-10~C-14, A-35)·예약 옵션 표
@@ -17,11 +35,11 @@ export const ieumTourPdf: PdfProject = {
   heroShot: { src: apply, alt: '예약 신청서 화면', caption: '예약 신청서 (목업 데이터)' },
   env: {
     period: '2026.12.01 ~ 2026.12.24',
-    team: '6명 — 상품 2, 예약·결제 2, 콘텐츠·운영 1, 팀장·공통 1 (본인은 예약·결제 고객 쪽)',
+    team: '6명 — 상품 2, 예약·결제 2, 콘텐츠·운영 1, 팀장·공통 1',
     platform: 'macOS · 팀 테스트 서버 AWS EC2 (Ubuntu 24.04, ARM) · Docker Compose',
     tools: 'GitHub 이슈·PR·코드 리뷰, Docker(OrbStack), Claude Code, Codex, Orca, OpenCode, Antigravity',
     languages: 'Java 21, JavaScript(React), SQL',
-    tech: 'Spring Boot 4.2, Spring Data JPA, Spring Security, PostgreSQL 18, React 19, Vite, Gradle, JUnit 5, Testcontainers, Docker Compose, Caddy, nginx',
+    tech: 'Spring Boot 4.2, Spring Data JPA, Spring Security, PostgreSQL 18, React 19, Vite, Gradle, JUnit 6, Testcontainers, Docker Compose, Caddy, nginx',
   },
   data: {
     caption: '전체 MVP 테이블 중 예약 신청·환불 흐름에 쓰이는 테이블만 추렸습니다.',
@@ -137,6 +155,100 @@ export const ieumTourPdf: PdfProject = {
       result: '단위·서버 렌더링·헤드리스 Chrome 테스트로 검증했습니다. 회원 API 병합 뒤 리뷰에서도 체험 모드로 같은 이름의 다른 계정 전환이 막히는 것을 확인받았습니다.',
     },
   ],
+  // 근거: 팀 저장소 PR #600·#605(본인 계정), #597 본문의 비밀번호 규칙 경위. 상품 상세는 #600의 302b6cb0·571fb675. 전후는 본인 첫 커밋 직전(8c3770d8)과 #605 병합(f79c52ef)을 목 서버로 촬영
+  screenChanges: [{
+    title: '회원·상품 상세 화면 개선',
+    intro: '팀원이 먼저 만들어 둔 회원·상품 상세 화면을 보며 불편한 점을 찾고 수정 방향을 정했습니다. 코드는 AI가 작성했습니다. 수정 후 화면은 병합 시점(12월 23일) 기준이며 목업 데이터로 촬영했습니다.',
+    items: [
+      {
+        title: '로그인',
+        points: [
+          '로고와 소제목을 덜고 칸 이름을 입력칸 안에 넣어 입력칸과 버튼 위주로 정리했습니다.',
+          '입력칸 테두리를 진하게 바꿨습니다.',
+          '머리글 「로그인」의 누르는 영역을 옆 「고객지원」과 같은 높이로 넓혔습니다.',
+        ],
+        before: { src: beforeLogin, alt: '수정 전 로그인 화면', caption: '수정 전' },
+        after: { src: afterLogin, alt: '수정 후 로그인 화면', caption: '수정 후' },
+      },
+      {
+        title: '회원가입',
+        points: [
+          '이전에는 조건을 모두 채우기 전까지 가입 버튼이 꺼져 있었습니다. 버튼을 누르면 틀린 칸 아래에 이유를 보이고 첫 번째 칸으로 이동하게 했습니다.',
+          '비밀번호 조건을 15자 이상에서 영문·숫자·특수문자 8~32자로 바꿨습니다.',
+          '긴 안내문을 덜어 냈습니다.',
+        ],
+        before: { src: beforeSignup, alt: '수정 전 회원가입 화면', caption: '수정 전: 가입 버튼이 꺼진 상태' },
+        after: { src: afterSignup, alt: '수정 후 회원가입 화면', caption: '수정 후: 빈 칸으로 가입을 눌렀을 때' },
+      },
+      {
+        title: '로그인 뒤 이동과 머리글 메뉴',
+        points: [
+          '「로그인 완료」 화면에 머무르던 것을 바로 홈으로 가게 했습니다.',
+          '머리글의 「마이페이지」 링크를 「이름 님」 메뉴로 바꾸고 마이페이지와 로그아웃을 담았습니다.',
+        ],
+        before: { src: beforeLoggedin, alt: '수정 전 로그인 직후 화면', caption: '수정 전: 로그인 완료 화면' },
+        after: { src: afterLoggedin, alt: '수정 후 로그인 직후 화면', caption: '수정 후: 홈과 머리글 메뉴' },
+      },
+      {
+        title: '마이페이지',
+        points: ['목록 화면은 그대로 두고, 아래의 「로그인 정보·로그아웃」 링크를 없애고 로그아웃을 머리글 메뉴로 옮겼습니다.'],
+        before: { src: beforeMypage, alt: '수정 전 마이페이지 화면', caption: '수정 전' },
+        after: { src: afterMypage, alt: '수정 후 마이페이지 화면', caption: '수정 후' },
+      },
+      {
+        title: '상품 상세',
+        points: [
+          '사진 여러 칸을 한 번에 보이던 것을 한 장씩 넘겨 보게 했습니다.',
+          'PC에서 사진 아래에 있던 출발일 선택 칸을 사진 오른쪽에 나란히 뒀습니다.',
+          'PC에서 출발편을 고른 뒤 아래 띠에서 바로 예약을 이어 가게 했습니다.',
+        ],
+        before: { src: beforeProduct, alt: '수정 전 상품 상세 화면: 사진 아래에 출발일 선택', caption: '수정 전' },
+        after: { src: afterProduct, alt: '수정 후 상품 상세 화면: 사진 한 장과 오른쪽 출발일 선택', caption: '수정 후' },
+      },
+    ],
+  }, {
+    // 근거: 이슈 #376(문제 목록 댓글 7720217948, 팀장 결정 7720933594)·#335·#445, PR #359·#363·#409·#411·#446. 전후는 각 병합 시점을 목 서버로 촬영
+    title: '관리자 화면 개선',
+    intro: '팀원이 만든 관리자 화면에서 불편한 점을 정리해 이슈로 올리고 고쳤습니다. 예약 상세와 출발건 상세는 제가 문제 목록을 올리고 팀장이 정한 항목을 반영했습니다. 수정 전은 고치기 직전, 수정 후는 PR이 병합된 시점의 화면이며 목업 데이터로 촬영했습니다.',
+    items: [
+      {
+        title: '예약 상세의 입금 패널',
+        points: [
+          { why: '가장 먼저 봐야 할 남은 잔금이 입금 표와 입력 양식 사이에 있어 입금이 늘수록 아래로 밀렸습니다.', change: '남은 잔금·총액·받은 돈을 패널 맨 위에 모았습니다.' },
+          { why: '총액이 화면 두 곳에 서로 다른 형식으로 나왔습니다.', change: '총액과 산출 내역을 입금 패널에서 한 번만 보이게 했습니다.' },
+        ],
+        before: { src: beforeAdminPayment, alt: '수정 전 관리자 입금 패널: 입금 표 아래에 남은 잔금', caption: '수정 전' },
+        after: { src: afterAdminPayment, alt: '수정 후 관리자 입금 패널: 맨 위에 남은 잔금·총액·받은 돈', caption: '수정 후' },
+      },
+      {
+        title: '출발건 상세',
+        points: [
+          { why: '날짜·인원·입금액이 이름표 없이 한 줄에 이어졌고, 막대의 빨간 선은 뜻이 적혀 있지 않았습니다.', change: '일정·인원·금액 카드로 나누고 최소 출발 인원 설명을 붙였습니다.' },
+          { why: '상태를 바꾸는 버튼이 인쇄·수정 버튼과 모양이 같고, 누르면 확인 없이 바로 바뀌었습니다.', change: '색과 구분선으로 나누고, 바꾸기 전에 출발일과 상태를 한 번 확인하게 했습니다.' },
+          { why: '같은 예약 상태가 예약 목록과 달리 글자로만 보였습니다.', change: '목록과 같은 상태 배지를 썼습니다.' },
+        ],
+        before: { src: beforeAdminDeparture, alt: '수정 전 출발건 상세: 정보가 한 줄에 이어진 요약', caption: '수정 전' },
+        after: { src: afterAdminDeparture, alt: '수정 후 출발건 상세: 일정·인원·금액 카드와 상태 배지', caption: '수정 후' },
+      },
+      {
+        title: '상품 수정과 저장 알림',
+        points: [
+          { why: '입력 칸이 카드 네 개에 넓게 퍼져 있어 다른 곳을 보고 돌아오면 고치던 칸을 찾기 어려웠습니다.', change: '카드 하나에 두 칸으로 모으고 이름표와 입력 칸을 한 줄에 맞췄습니다.' },
+          { why: '저장 안내가 연한 배경의 글로만 나와 저장됐는지 잘 띄지 않았습니다.', change: '화면 위에 뜨는 초록색 알림으로 바꿨습니다.' },
+        ],
+        before: { src: beforeAdminSave, alt: '수정 전 상품 수정: 카드 네 개와 연한 저장 안내', caption: '수정 전: 저장 직후' },
+        after: { src: afterAdminSave, alt: '수정 후 상품 수정: 카드 하나와 초록색 저장 알림', caption: '수정 후: 저장 직후' },
+      },
+      {
+        title: '모바일 관리자 메뉴',
+        points: [
+          { why: '휴대폰 너비에서 메뉴가 늘 펼쳐져 화면을 채우는데 닫기 버튼이 없었습니다.', change: '왼쪽에서 밀려 나오는 메뉴로 바꾸고 닫기 버튼, 바깥 영역, Esc, 메뉴 선택으로 닫히게 했습니다.' },
+        ],
+        before: { src: beforeAdminMobile, alt: '수정 전 휴대폰 너비 관리자 화면: 펼쳐진 메뉴', caption: '수정 전: 메뉴가 먼저 화면을 채움' },
+        after: { src: afterAdminMobile, alt: '수정 후 휴대폰 너비 관리자 화면: 메뉴 버튼 아래 예약 검색', caption: '수정 후: 본문이 바로 보임' },
+      },
+    ],
+  }],
   aiUsage: {
     title: '방식은 제가 정하고, AI가 구현한 코드를 직접 검토했습니다',
     intro: '이음여행에서는 예약·결제의 고객 쪽을 맡았습니다. 핵심 방식은 AI의 비교와 제안을 받아 제가 정하고, 이슈에 적어 팀과 합의했습니다. 코드는 대부분 Claude Code, Codex, Antigravity로 작성했고, 제가 직접 읽으며 검토했습니다.',

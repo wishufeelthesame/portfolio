@@ -11,6 +11,7 @@ import FeatureDetails from '../components/print/FeatureDetails.astro';
 import AiUsage from '../components/print/AiUsage.astro';
 import Screen from '../components/print/Screen.astro';
 import Text from '../components/print/Text.astro';
+import ChangePoint from '../components/print/ChangePoint.astro';
 import { profile } from '../data/profile';
 import { pdfProjects } from '../data/pdf';
 import { withBase } from '../utils/paths';
@@ -20,12 +21,21 @@ const projectEntries = await getCollection('projects', ({ data }) => !data.draft
 const chapterOffsets = [0, 1, 1, 2];
 let nextPage = 4; // 표지·프로필·한눈에 보기 다음부터
 const contents = pdfProjects.map(project => {
-  const pages = [...chapterOffsets, 2 + project.features.length, 3 + project.features.length].map(offset => nextPage + offset);
-  nextPage += 4 + project.features.length;
+  // 전후 비교는 항목마다 한 쪽
+  let compare = 0;
+  const groups = (project.screenChanges ?? []).map(group => {
+    const page = nextPage + 2 + project.features.length + compare;
+    compare += group.items.length;
+    return { ...group, page };
+  });
+  const tail = project.features.length + compare;
+  const pages = [...chapterOffsets, 2 + tail, 3 + tail].map(offset => nextPage + offset);
+  nextPage += 4 + tail;
   const entry = projectEntries.find(({ id }) => id === project.slug);
   return {
     ...project,
     pages,
+    groups,
     role: entry?.data.role,
     metrics: entry?.data.metrics.slice(0, 3) ?? [],
     links: entry?.data.links.filter(({ label }) =>
@@ -121,17 +131,20 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
       <nav class="pd-contents" aria-labelledby="pdf-contents">
         <h3 id="pdf-contents">목차</h3>
         <div class="pd-summary-projects">
-          {contents.map(({ title, slug, logo, pages }, index) => (
+          {contents.map(({ title, slug, logo, pages, groups }, index) => (
             <section>
               <h4><span class="pd-meta">PART {index + 1}</span> <Image src={logo} alt="" class="pd-project-logo" /> <Text text={title} /></h4>
-              <ul>{chapters.map((chapter, i) => <li><a href={`#${slug}-${i}`}>{chapter}<span class="pd-meta">{pages[i]}</span></a></li>)}</ul>
+              <ul>{chapters.map((chapter, i) => <>
+                <li><a href={`#${slug}-${i}`}>{chapter}<span class="pd-meta">{pages[i]}</span></a></li>
+                {i === 3 && groups.map((group, g) => <li><a href={`#${slug}-screens-${g}`}>{group.title}<span class="pd-meta">{group.page}</span></a></li>)}
+              </>)}</ul>
             </section>
           ))}
         </div>
       </nav>
     </section>
 
-    {contents.map(({ slug, title, badge, logo, brandColor, summary, intro, heroShot, env, data, features, extraCases, aiUsage, reflection, links }, index) => {
+    {contents.map(({ slug, title, badge, logo, brandColor, summary, intro, heroShot, env, data, features, extraCases, aiUsage, reflection, links, groups }, index) => {
       const brand = { "--project": brandColor };
       const environment = [
         ['기간', env.period], ['인원', env.team], ['플랫폼', env.platform],
@@ -180,6 +193,21 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
             <FeatureDetails feature={feature} />
           </section>
         ))}
+
+        {groups.flatMap((group, g) => group.items.map((item, i) => (
+          <section class:list={["pd-page", "pd-compare-page", `pd-project-${slug}`]} style={brand} id={i === 0 ? `${slug}-screens-${g}` : undefined}>
+            <header class="pd-head">
+              <p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /> · {group.title}</p>
+              <h2><Text text={item.title} /></h2>
+            </header>
+            {i === 0 && <p><Text text={group.intro} /></p>}
+            <ul class="pd-bullets">{item.points.map(point => <ChangePoint point={point} />)}</ul>
+            <div class:list={['pd-compare', item.before.src.height > item.before.src.width && 'pd-compare-portrait']}>
+              <Screen screen={item.before} format="jpg" />
+              <Screen screen={item.after} format="jpg" />
+            </div>
+          </section>
+        )))}
 
         <section class:list={["pd-page", "pd-ai-page", `pd-project-${slug}`]} style={brand} id={`${slug}-4`}>
           <header class="pd-head">

@@ -43,7 +43,7 @@ export const profile: ProfileData = {
         { name: 'JWT', icon: '/icons/skills/jwt.svg' },
         { name: 'Flyway', icon: '/icons/skills/flyway.svg' },
         { name: 'MyBatis', icon: '/icons/skills/mybatis.svg' },
-        { name: 'JUnit 5', icon: '/icons/skills/junit5.svg' },
+        { name: 'JUnit', icon: '/icons/skills/junit5.svg' },
         // Apache 공식 로고(https://www.apache.org/logos/originals/tomcat.svg)를 skill-icons와 같은 타일에 얹음
         { name: 'Tomcat', icon: '/icons/skills/tomcat.svg' },
       ],
@@ -99,7 +99,7 @@ export const profile: ProfileData = {
     },
     {
       institution: '쌍용교육센터',
-      program: 'Java Full-Stack 개발자를 위한 AWS 기반 Docker 컨테이너 구축 양성과정',
+      program: '(디지털컨버전스)Java Full-Stack 개발자를 위한 AWS 기반 Docker 컨테이너 구축 양성과정',
       period: '2026',
       details: [],
     },
@@ -107,6 +107,7 @@ export const profile: ProfileData = {
   certifications: [
     // 직무 관련도 순: 개발 → 전자·하드웨어 → 문서 작성 → 그래픽 → 기타
     { name: '정보처리기사 (필기)', date: '2026' },
+    { name: 'Gemini Certified University Student', date: '2026' },
     { name: '전자기능사', date: '2020' },
     { name: 'ITQ 아래한글 B등급', date: '2014' },
     { name: 'ITQ 한글파워포인트 B등급', date: '2013' },

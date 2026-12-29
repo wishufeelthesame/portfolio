@@ -22,7 +22,7 @@ const LAYERS = [
   { name: '프론트엔드', items: pick(['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'JSP / JSTL']) },
   {
     name: '백엔드',
-    items: pick(['Java', 'Spring Boot', 'Spring MVC', 'Spring Security', 'Spring Data JPA', 'JWT', 'Flyway', 'MyBatis', 'JUnit 5', 'Tomcat']),
+    items: pick(['Java', 'Spring Boot', 'Spring MVC', 'Spring Security', 'Spring Data JPA', 'JWT', 'Flyway', 'MyBatis', 'JUnit', 'Tomcat']),
   },
   { name: '데이터베이스', items: pick(['PostgreSQL', 'Oracle DB']) },
   { name: '인프라', items: pick(['nginx', 'Docker', 'Oracle Cloud (OCI)', 'AWS (EC2)', 'GitHub Actions', 'Git']) },
@@ -34,16 +34,16 @@ const placed = new Set([...LAYERS.flatMap((l) => l.items), ...TOOLS].map((i) => 
 const missing = [...byName.keys()].filter((n) => !placed.has(n));
 if (missing.length) throw new Error(`StackMap: 카드에 자리 없는 기술 ${missing.join(', ')}`);
 
-// 기술별 사용 프로젝트: 사용자 확정표. AWS (EC2)는 국비 교육 내용이라 연결 없음
+// 기술별 사용 프로젝트: 사용자 확정표. 팀원이 설정했어도 그 프로젝트에 들어간 기술이면 연결한다
 const G = 'gamerin';
 const I = 'ieum';
 const T = 'ieum-tour';
 const USED: Record<string, string[]> = {
   'Next.js': [G], React: [G, T], TypeScript: [G], 'Tailwind CSS': [G], 'JSP / JSTL': [I],
-  Java: [G, I, T], 'Spring Boot': [G, T], 'Spring MVC': [I], 'Spring Security': [G, I], 'Spring Data JPA': [G, T],
-  JWT: [G], Flyway: [G], MyBatis: [I], 'JUnit 5': [G, I, T], Tomcat: [I],
+  Java: [G, I, T], 'Spring Boot': [G, T], 'Spring MVC': [I], 'Spring Security': [G, I, T], 'Spring Data JPA': [G, T],
+  JWT: [G], Flyway: [G], MyBatis: [I], JUnit: [G, I, T], Tomcat: [I],
   PostgreSQL: [G, T], 'Oracle DB': [I],
-  nginx: [G], Docker: [G, T], 'Oracle Cloud (OCI)': [G], 'GitHub Actions': [G], Git: [G, I, T],
+  nginx: [G, T], Docker: [G, T], 'Oracle Cloud (OCI)': [G], 'GitHub Actions': [G, T], 'AWS (EC2)': [T], Git: [G, I, T],
   'Claude Code': [G, I, T], Codex: [G, I, T], Orca: [I, T], OpenCode: [I, T], Antigravity: [I, T],
 };
 
@@ -120,7 +120,7 @@ const projects = (await getCollection('projects', ({ data }) => data.draft !== t
   .sp-tech img { flex-shrink: 0; }
 
   /* 프로젝트 이름에 커서·포커스: 그 프로젝트가 안 쓴 기술은 흐리게.
-     shortcut: 프로젝트 두 개를 선택자에 적음, 프로젝트가 늘면 선택자도 늘린다 */
+     shortcut: 프로젝트 id를 선택자에 직접 적음, 프로젝트가 늘면 선택자도 늘린다 */
   .sp[data-project='gamerin'] .sp-tech:not([data-p~='gamerin']),
   .sp[data-project='ieum'] .sp-tech:not([data-p~='ieum']),
   .sp[data-project='ieum-tour'] .sp-tech:not([data-p~='ieum-tour']) { opacity: 0.3; }

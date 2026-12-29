@@ -4,7 +4,8 @@ import ArchitectureDiagram from '../ArchitectureDiagram.astro';
 import type { PdfScreen } from '../../types/pdf';
 import Text from './Text.astro';
 
-const { screen } = Astro.props as { screen: PdfScreen };
+// format: 사진이 든 캡처는 jpg로 넣어야 PDF 용량이 작다
+const { screen, format } = Astro.props as { screen: PdfScreen; format?: 'jpg' };
 ---
 {'diagram' in screen ? (
   <div class="pd-screen print-avoid-break">
@@ -12,7 +13,7 @@ const { screen } = Astro.props as { screen: PdfScreen };
   </div>
 ) : (
   <figure class="pd-screen print-avoid-break">
-    <Image src={screen.src} alt={screen.alt} width={1400} />
+    <Image src={screen.src} alt={screen.alt} width={1400} format={format} quality={format && 90} />
     <figcaption><Text text={screen.caption} /></figcaption>
   </figure>
 )}

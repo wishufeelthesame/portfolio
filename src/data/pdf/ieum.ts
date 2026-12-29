@@ -17,7 +17,7 @@ export const ieumPdf: PdfProject = {
   heroShot: { src: landing, alt: '이음 서비스 소개 페이지', caption: '서비스 소개 페이지 (팀 공통 화면)' },
   env: {
     period: '2026.10.26 ~ 2026.11.12',
-    team: '6명 — 프론트엔드 2, 백엔드 3, 본인 백엔드 리드',
+    team: '6명 — 프론트엔드 2, 백엔드 3',
     platform: 'Windows 11, macOS',
     tools: 'STS4, IntelliJ IDEA, SQL Developer, Claude Code, Codex, Orca, OpenCode, Antigravity',
     languages: 'Java 11, SQL, JSP/JSTL, JavaScript',

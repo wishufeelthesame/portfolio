@@ -16,7 +16,7 @@ export const gamerinPdf: PdfProject = {
   heroShot: { src: feed, alt: 'GamerIN 홈 피드와 추천 친구 목록', caption: '홈 피드 · 2촌 추천 친구' },
   env: {
     period: '2026.03 ~ 2026.12',
-    team: '5명 — 프론트엔드 2, 백엔드 2, 본인 풀스택·QA (기획·테스트 담당으로 시작)',
+    team: '5명 — 프론트엔드 2, 백엔드 2, 기획·풀스택 1',
     platform: 'Windows 11, WSL, macOS · 배포 서버 OCI Ampere ARM64 (Ubuntu 24.04)',
     tools: 'IntelliJ IDEA, VS Code, Postman, Docker Compose, ChatGPT, Codex, Claude Code (구현과 리뷰를 나누되 한도에 따라 조정)',
     languages: 'Java 21, TypeScript, SQL',

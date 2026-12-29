@@ -14,6 +14,7 @@ import FeatureDetails from '../../components/print/FeatureDetails.astro';
 import AiUsage from '../../components/print/AiUsage.astro';
 import Screen from '../../components/print/Screen.astro';
 import Text from '../../components/print/Text.astro';
+import ChangePoint from '../../components/print/ChangePoint.astro';
 import Arrow from '../../components/Arrow.astro';
 import MetricList from '../../components/MetricList.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
@@ -54,9 +55,12 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 const stageLabels = {
   gamerin: 'GamerIN 소개 영상: 프로필의 인증된 전적에서 멤버십 메뉴로 이동해 AI 주간 전적 리포트를 여는 장면. 결과 화면은 매주 월요일 04:00 KST에 만들어지는 AI 주간 전적 리포트입니다.',
   ieum: '이음 소개 영상. 실시간 채팅의 WebSocket 서버와 REST API를 통한 방 관리, 메시지 전송, 세션별 비동기 대기열과 메시지 멱등 키를 소개합니다. 이어서 휴가 신청서를 제출하면 결재함의 내 순번 대기에 문서가 들어오고, 문서 상세에서 결재 이력을 확인합니다. 최종 승인 시 연차 차감과 일정 등록이 이어집니다.',
+  'ieum-tour': '이음여행 소개 영상. 여행사 홈에서 예약 신청서로 넘어가 예약금과 총 금액을 확인하고 예약을 신청하면, 신청 완료 화면에 예약번호가 나옵니다. 이어서 다른 예약을 다루는 관리자 화면에서 대기 중인 환불의 이체 완료를 기록하면 그 환불이 환불 대기 목록에서 빠집니다.',
 } as const;
 const stageSlug = isStageSlug(project?.slug) ? project.slug : undefined; // 소개 연출은 장면이 있는 프로젝트만
 const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
+// 연출이 이미 보여 주고 아래 기능 설명에도 나오는 화면(이음여행 신청서)은 표지로 한 번 더 넣지 않는다
+const showCover = cover && !(stageSlug && featureImages.includes(cover.src.src));
 ---
 
 <BaseLayout title={`${data.title} — ${profile.name}`} description={project?.summary ?? data.subtitle}>
@@ -131,7 +135,7 @@ const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
     </section>
 
     {
-      cover && (
+      showCover && (
         <figure class="mt-10">
           <Image
             src={cover.src}
@@ -186,6 +190,31 @@ const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
           </section>
         ))}
       </section>
+
+      {project.screenChanges?.map((group, i) => (
+        <section class="mt-16" aria-labelledby={`screen-changes-${i}-title`}>
+          <SectionHeader id={`screen-changes-${i}`} title={group.title} />
+          <p><Text text={group.intro} /></p>
+          {group.items.map(item => (
+            <section class="mt-10">
+              <h3 class="font-semibold"><Text text={item.title} /></h3>
+              <ul class="mt-2 list-disc space-y-1 pl-5">
+                {item.points.map(point => <ChangePoint point={point} />)}
+              </ul>
+              <div class:list={['mt-4 grid items-start gap-x-5 gap-y-6', item.before.src.height > item.before.src.width && 'sm:grid-cols-2']}>
+                {[item.before, item.after].map(shot => (
+                  <figure>
+                    <a href={shot.src.src} target="_blank" rel="noopener" class="block overflow-hidden rounded-md border border-rule transition-colors duration-150 hover:border-ink">
+                      <Image src={shot.src} alt={shot.alt} widths={[480, 720, 1408]} sizes={shot.src.height > shot.src.width ? '(min-width: 640px) 342px, 100vw' : '(min-width: 768px) 704px, 100vw'} class="block h-auto w-full" />
+                    </a>
+                    <figcaption class="mt-2 text-[0.8125rem] leading-[1.5] text-meta">{shot.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          ))}
+        </section>
+      ))}
 
       {project.extraCases && project.extraCases.length > 0 && (
         <section class="mt-16" aria-labelledby="extra-cases-title">

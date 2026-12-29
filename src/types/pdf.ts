@@ -105,6 +105,12 @@ export interface PdfProject {
     solution: string[];
     result: string;
   }[];
+  /** 화면 개선 전후 비교. PDF에서는 항목마다 한 쪽을 쓴다 */
+  screenChanges?: {
+    title: string;
+    intro: string;
+    items: { title: string; points: (string | { why: string; change: string })[]; before: PdfShot; after: PdfShot }[];
+  }[];
   aiUsage: PdfAiUsage;
   reflection: {
     /** 템플릿: "해당 프로젝트에 대한 본인만의 주제" */

@@ -1,5 +1,5 @@
 import { Stage } from '../../stageshow/kit/stage'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Window } from '../../stageshow/kit/window'
 import { States } from '../../stageshow/kit/motion/States'
 import { Collapse } from '../../stageshow/kit/motion/Collapse'
@@ -9,6 +9,7 @@ import type { Act } from '../../stageshow/kit/act'
 import type { Rect } from '../../stageshow/kit/measure'
 import { useReducedMotion } from '../../stageshow/kit/reduced-motion'
 import { PlayToggle } from './PlayToggle'
+import type { StageSlug } from './stage-shots'
 import './project-stage-scene.css'
 
 // 상세 페이지 맨 위 소개 연출. 근거: docs/site-motion/project/scenarios.md (G1, I1 확정)
@@ -39,7 +40,7 @@ function Shots({ shots, view, cam, spots, aim }: { shots: Record<string, string>
     <div className="pss-viewport">
       <div className="pss-canvas" style={{ transform: `translate(${-cam.ox * cam.k}px, ${-cam.oy * cam.k}px) scale(${cam.k})` }}>
         {Object.entries(shots).map(([name, src]) => (
-          <img key={name} src={src} alt="" width={1440} height={900} className="pss-shot" data-on={name === view || undefined} draggable={false} />
+          <img key={name} src={src} alt="" width={1440} height={900} decoding="sync" className="pss-shot" data-on={name === view || undefined} draggable={false} />
         ))}
         {Object.entries(spots).filter(([name, r]) => r[4] === view && (aim === undefined || name === aim)).map(([name, [x, y, w, h]]) => (
           <span key={name} data-target={name} data-cursor="pointer" className="pss-spot" style={{ left: x, top: y, width: w, height: h }} />
@@ -326,18 +327,197 @@ export function IeumScene({ shots, paused, preview }: SceneProps) {
   )
 }
 
+/* ───────────── 이음여행: 홈 → 예약 신청 → 신청 완료 → (다른 창) 관리자 환불 이체 완료 (무한 반복) ───────────── */
+// 창이 둘이다. 고객 창(홈·신청·완료)과 관리자 창(환불)은 계정도 예약도 다르므로, 클릭으로 잇지 않고 관리자 창이 앞으로 올라온다.
+// 홈 → 신청도 실제로는 상품을 거치는 길이라 커서 없이 카메라만 옮긴다. 커서는 실제로 그 화면으로 이어지는 버튼만 누른다.
+// 처음으로 돌아갈 때는 관리자 사이드바의 '고객 화면 보기'(홈으로 가는 실제 링크)를 누른다. 고객 창은 그 뒤에 가려진 동안 홈으로 되돌려 둔다.
+
+type TView = 'home' | 'apply' | 'complete' | 'refunds' | 'confirm' | 'done'
+type TCam = 'home' | 'apply' | 'complete' | 'list' | 'button' | 'dialog' | 'submit' | 'exit'
+type TS = {
+  view: TView; cam: TCam // 고객 창
+  admin: boolean; aview: TView; acam: TCam // 관리자 창: 앞에 나와 있는지, 화면, 카메라
+  sat: 'home' | 'apply' | 'lookup' | 'refund'; satOff: boolean; aim: string; link: boolean; c1: boolean; c2: boolean
+}
+
+const T_SPOTS: Record<string, Spot> = {
+  submit: [948, 347, 312, 48, 'apply'], // 신청서 '예약 신청하기'
+  transfer: [1237, 425, 89, 40, 'refunds'], // 환불 91번 '이체 확인'
+  record: [828, 733, 131, 40, 'confirm'], // 이체 확인 창 '이체 완료 기록'
+  exit: [16, 850, 192, 34, 'done'], // 관리자 사이드바 '고객 화면 보기'
+}
+const T_NUMBER: Spot = [582, 325, 277, 36, 'complete'] // 신청 완료의 예약번호(연결선 끝)
+// 목록(list)은 이체 전후에 같은 카메라라 '모두 2건 → 1건'과 91번 줄이 빠진 것이 그대로 비교된다
+const T_CAMS: Record<Layout, Record<TCam, Cam>> = {
+  wide: {
+    home: { ox: 90, oy: 0, k: 0.42 }, apply: { ox: 524, oy: 76, k: 0.585 }, complete: { ox: 328, oy: 96, k: 0.58 },
+    list: { ox: 0, oy: 12, k: 0.6 }, button: { ox: 607, oy: 60, k: 0.6 }, dialog: { ox: 352, oy: 267, k: 0.6 }, submit: { ox: 352, oy: 267, k: 0.6 }, exit: { ox: 0, oy: 337, k: 0.6 },
+  },
+  compact: {
+    home: { ox: 90, oy: 12, k: 0.375 }, apply: { ox: 900, oy: 232, k: 0.72 }, complete: { ox: 358, oy: 180, k: 0.46 },
+    list: { ox: 230, oy: 328, k: 0.56 }, button: { ox: 950, oy: 354, k: 0.66 }, dialog: { ox: 451, oy: 100, k: 0.6 }, submit: { ox: 451, oy: 412, k: 0.6 }, exit: { ox: 0, oy: 480, k: 0.6 },
+  },
+}
+const T_POSTER: TS = { view: 'home', cam: 'home', admin: false, aview: 'refunds', acam: 'list', sat: 'home', satOff: false, aim: '', link: false, c1: false, c2: false }
+const T_REST = { wide: { x: 440, y: 384 }, compact: { x: 316, y: 128 } }
+
+async function tourScript(a: Act<TS>, preview = false) {
+  const compact = a.layout === 'compact'
+  a.mark('home')
+  await a.wait(preview ? 1000 : 1500)
+  await a.set({ view: 'apply', cam: 'apply', sat: 'apply' })
+  a.mark('apply')
+  await a.wait(preview ? 2300 : 2500)
+  await a.set({ aim: 'submit' })
+  await a.move({ at: 'submit', x: 0.8, y: 0.6 })
+  await a.wait(250)
+  await a.click()
+  await a.set({ view: 'complete', cam: 'complete', sat: 'lookup', aim: '' })
+  await a.wait(500)
+  await a.move(T_REST[a.layout])
+  await a.wait(500)
+  a.mark('complete')
+  await a.set({ link: true })
+  await a.wait(preview ? 1800 : 2100)
+  // 다른 창(관리자)이 앞으로
+  await a.set({ link: false })
+  await a.wait(200)
+  await a.set({ admin: true, sat: 'refund' })
+  a.mark('admin')
+  await a.wait(1700)
+  await a.set({ acam: 'button' })
+  await a.wait(1100)
+  await a.set({ aim: 'transfer' })
+  await a.move({ at: 'transfer', x: 0.86, y: 0.7 })
+  await a.wait(200)
+  await a.click()
+  await a.set({ aview: 'confirm', acam: 'dialog', aim: '' })
+  a.mark('confirm')
+  await a.wait(compact ? 1700 : 1400)
+  if (compact) {
+    // 좁은 판에서는 위성 카드가 '이체 완료 기록' 버튼을 덮어서, 누를 동안만 카드를 거둔다
+    await a.set({ acam: 'submit', satOff: true })
+    await a.wait(1100)
+  }
+  await a.set({ aim: 'record' })
+  await a.move({ at: 'record', x: 0.9, y: 0.7 })
+  await a.wait(250)
+  await a.click()
+  await a.set({ aview: 'done', acam: 'list', aim: '', satOff: false })
+  await a.wait(500)
+  await a.move(T_REST[a.layout])
+  await a.wait(600)
+  await a.set({ c1: true })
+  await a.wait(500)
+  await a.set({ c2: true })
+  a.mark('done')
+  if (preview) return
+  await a.snap({ view: 'home', cam: 'home' }, 'customer') // 고객 창은 관리자 창 뒤에 가려져 있다
+  await a.wait(2100)
+  await a.set({ acam: 'exit' })
+  await a.wait(1100)
+  await a.set({ aim: 'exit' })
+  await a.move({ at: 'exit', x: 0.5, y: 0.6 })
+  await a.wait(200)
+  await a.click()
+  await a.set({ aview: 'home', acam: 'home', sat: 'home', aim: '' })
+  await a.wait(500)
+  await a.move(T_REST[a.layout])
+  await a.wait(700)
+  // 두 창이 같은 자리에서 같은 홈을 보일 때 바꿔 놓는다
+  await a.snap({ admin: false, aview: 'refunds', acam: 'list', c1: false, c2: false })
+}
+
+export function TourScene({ shots, paused, preview }: SceneProps) {
+  const { home, apply, complete, refunds, confirm, done } = shots
+  return (
+    <Stage<TS>
+      width={W.wide.w}
+      height={preview ? PREVIEW_H : W.wide.h}
+      compact={preview ? undefined : { below: 560, width: W.compact.w, height: W.compact.h }}
+      initial={T_POSTER}
+      poster={T_POSTER}
+      script={paused ? undefined : preview ? tourPreview : tourScript}
+      play={preview ? 'once' : 'loop'}
+      fill={preview}
+      cursor={{ at: T_REST, ripple: true }}
+      className={`pss pss--ieum-tour${preview ? ' pss--preview' : ''}`}
+    >
+      {(s, _rect, layout) => {
+        const cams = T_CAMS[layout]
+        const number = project(T_NUMBER, cams.complete, layout)
+        return (
+          <>
+            <Window className="pss-window pss-window--customer" data-target="customer" data-behind={s.admin || undefined}>
+              <Shots shots={{ home, apply, complete }} view={s.view} cam={cams[s.cam]} spots={T_SPOTS} aim={s.aim} />
+            </Window>
+            <Window className="pss-window pss-window--admin" data-on={s.admin || undefined}>
+              <Shots shots={{ refunds, confirm, done, home }} view={s.aview} cam={cams[s.acam]} spots={T_SPOTS} aim={s.aim} />
+            </Window>
+            <div className="pss-sat" data-target="sat" data-off={s.satOff || undefined}>
+              <States
+                value={s.sat}
+                align="start"
+                states={{
+                  // ieum-tour.ts summary(프로젝트 소개. 홈 화면은 팀원이 만들어서 담당 문구를 붙이지 않는다)
+                  home: (
+                    <span>
+                      <p className="pss-sat-title">한 사이트에서 끝내는 여행사 홈페이지</p>
+                      <p className="pss-sat-line">상품 예약부터 비회원 <span className="pss-nowrap">조회·입금·환불</span> 처리까지</p>
+                    </span>
+                  ),
+                  // ieum-tour.ts features[0].title, work[0]
+                  apply: (
+                    <span>
+                      <p className="pss-sat-title">예약 금액 계산·신청 검증</p>
+                      {layout === 'wide' && <p className="pss-sat-line"><span className="pss-nowrap">연령별 요금·예약금(정액·비율)</span> 규칙을 서버에 구현</p>}
+                      <p className="pss-sat-line">화면이 보낸 금액과 다르면 409로 응답</p>
+                    </span>
+                  ),
+                  // ieum-tour.ts features[1].title, work[0], work[2]
+                  lookup: (
+                    <span>
+                      <p className="pss-sat-title">비회원 예약 조회 확인</p>
+                      {layout === 'wide' && <p className="pss-sat-line">예약번호와 예약자 휴대폰을 확인해 조회 토큰을 발급</p>}
+                      <p className="pss-sat-line">예약번호별 5회 연속 실패 시 10분 차단</p>
+                    </span>
+                  ),
+                  // ieum-tour.ts features[2].title, work[3], outcome
+                  refund: (
+                    <span>
+                      <p className="pss-sat-title">관리자 환불 등록·이체 완료</p>
+                      {layout === 'wide' && <p className="pss-sat-check"><Check on={s.c1} size={16} /><span><span className="pss-nowrap">은행명·계좌번호·예금주는</span> 가린 값만 저장</span></p>}
+                      <p className="pss-sat-check"><Check on={s.c2} size={16} />대기 중인 환불에만 이체 완료를 기록</p>
+                    </span>
+                  ),
+                }}
+              />
+            </div>
+            {layout === 'wide' && (
+              <Connector route="straight" from={{ x: SAT_X, y: number.y + number.height / 2 }} to={{ x: number.x + number.width + 12, y: number.y + number.height / 2 }} show={s.link} dots="end" />
+            )}
+          </>
+        )
+      }}
+    </Stage>
+  )
+}
+
 // 위성 카드: 넓은 판에서 창 오른쪽 위 가장자리에 걸친다(왼쪽 476px, 위 72px)
 const SAT_X = 476
 const SAT_Y = 72
-// paused: 스크립트를 빼면 Stage 가 poster(이음은 채팅, 게이머인은 결과 장면)로 돌아가 멈춘다. 다시 재생하면 처음부터
+// paused: 스크립트를 빼면 Stage 가 poster(이음은 채팅, 이음여행은 홈, 게이머인은 결과 장면)로 돌아가 멈춘다. 다시 재생하면 처음부터
 // preview: 홈 카드 미리보기(ProjectPreview). 카드 스크린샷과 같은 16:10 판(704×440), 좁은 판 없이 한 번 재생 후 끝 장면에서 멈춤
 type SceneProps = { shots: Record<string, string>; paused?: boolean; preview?: boolean }
 const PREVIEW_H = 440
 const gamerinPreview = (a: Act<GS>) => gamerinScript(a, 400)
 const ieumPreview = (a: Act<IS>) => ieumScript(a, true)
+const tourPreview = (a: Act<TS>) => tourScript(a, true)
+
+export const SCENES: Record<StageSlug, (props: SceneProps) => ReactNode> = { gamerin: GamerinScene, ieum: IeumScene, 'ieum-tour': TourScene }
 
 export interface ProjectStageProps {
-  slug: 'gamerin' | 'ieum'
+  slug: StageSlug
   shots: Record<string, string>
   label: string
 }
@@ -347,7 +527,7 @@ export interface ProjectStageProps {
  * 움직임 줄이기면 Stage 가 poster 에 멈춘다. 화면 밖에서는 Stage 가 재생을 멈춘다.
  */
 export default function ProjectStage({ slug, shots, label }: ProjectStageProps) {
-  const Scene = slug === 'gamerin' ? GamerinScene : IeumScene
+  const Scene = SCENES[slug]
   // 서버 렌더는 넓은 판이라, 좁은 화면은 Stage 가 좁은 판을 고른 다음 프레임에 서서히 보인다(project-stage-scene.css)
   const [ready, setReady] = useState(false)
   const [paused, setPaused] = useState(false)

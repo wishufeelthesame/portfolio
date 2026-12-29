@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { GamerinScene, IeumScene } from './ProjectStage'
+import { SCENES } from './ProjectStage'
+import type { StageSlug } from './stage-shots'
 import './project-stage-scene.css'
 
 // 홈 프로젝트 카드 미리보기. 근거: docs/site-motion/home/preview-scenarios.md (A안 확정)
 // 카드에 마우스를 올리거나 카드 안 링크에 포커스하는 동안 상세 연출을 처음부터 한 번 재생하고 끝 장면에서 멈춘다.
 // 벗어나면 0.3초 페이드로 스크린샷에 돌아가고 장면을 뗀다. 호버가 없는 기기와 reduced-motion 은 아무것도 하지 않는다.
 // 연출 스크린샷은 첫 호버 때 내려받고, 다 받은 뒤에 장면을 붙인다(받는 사이 이야기가 지나가지 않게).
-export default function ProjectPreview({ slug, shots }: { slug: 'gamerin' | 'ieum'; shots: Record<string, string> }) {
+export default function ProjectPreview({ slug, shots }: { slug: StageSlug; shots: Record<string, string> }) {
   const host = useRef<HTMLSpanElement>(null)
   const [run, setRun] = useState(0) // 0 이면 장면 없음. 호버마다 새 키로 처음부터
   const [on, setOn] = useState(false)
@@ -57,7 +58,7 @@ export default function ProjectPreview({ slug, shots }: { slug: 'gamerin' | 'ieu
       card.removeEventListener('focusout', focusOut)
     }
   }, [shots])
-  const Scene = slug === 'gamerin' ? GamerinScene : IeumScene
+  const Scene = SCENES[slug]
   return (
     <span ref={host} className="pss-preview" aria-hidden="true" data-on={on || undefined} data-ss-wide>
       {run > 0 && <Scene key={run} shots={shots} preview />}

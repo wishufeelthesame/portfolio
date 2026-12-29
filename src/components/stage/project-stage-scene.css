@@ -14,9 +14,11 @@
     padding: 12px;
   }
   .pss-frame:not([data-ready]) .pss--ieum .pss-sat-title { font-size: 14px; }
+  /* 이음여행은 카드가 홈 제목을 덮어서, JS 꺼짐의 좁은 화면에서는 카드 없이 홈만 보인다 */
+  .pss-frame:not([data-ready]) .pss--ieum-tour .pss-sat { display: none; }
   .pss-frame { transition: opacity 360ms ease; }
 }
-.pss-frame:not([data-ready]) .pss--ieum .ss-cursor { visibility: hidden; }
+.pss-frame:not([data-ready]) :is(.pss--ieum, .pss--ieum-tour) .ss-cursor { visibility: hidden; }
 
 .pss-scene { width: 100%; }
 .pss .ss-stage { overflow: hidden; background: #f4f4f5; }
@@ -26,6 +28,13 @@
 .pss .pss-window .ss-window__body { position: relative; flex: 1; min-height: 0; padding: 0; }
 .pss--gamerin .pss-window .ss-window__body { background: #18181b; }
 .pss--ieum .pss-window .ss-window__body { background: #f5f6f8; }
+.pss--ieum-tour .pss-window .ss-window__body { background: #fff; }
+
+/* 이음여행: 관리자 창이 아래에서 올라와 고객 창과 같은 자리를 덮는다. 덮는 동안 고객 창 그림자는 거둬 둘이 겹쳐 진해지지 않게 한다 */
+.pss-window--customer, .pss-window--admin { transition: transform 900ms cubic-bezier(0.45, 0, 0.1, 1), box-shadow 900ms ease; }
+.pss .pss-window--customer[data-behind] { box-shadow: none; }
+.pss-window--admin { visibility: hidden; transform: translateY(460px); }
+.pss-window--admin[data-on] { visibility: visible; transform: none; }
 
 .pss-viewport { position: absolute; inset: 0; overflow: hidden; }
 .pss-canvas {
@@ -56,6 +65,8 @@
 }
 .pss .ss-stage[data-layout='compact'] .pss-sat { left: auto; right: 12px; top: 62px; width: max-content; max-width: 220px; padding: 12px; }
 .pss .ss-stage[data-layout='compact'] .pss-sat-title { font-size: 14px; }
+/* 이음여행 화면은 볼 것(제목·금액·목록)이 위쪽에 있어 좁은 판에서 위성 카드를 아래에 둔다 */
+.pss--ieum-tour .ss-stage[data-layout='compact'] .pss-sat { top: auto; bottom: 12px; }
 .pss-sat p { margin: 0; }
 .pss-sat { transition: opacity 240ms ease; }
 .pss-sat[data-off] { opacity: 0; }
@@ -66,10 +77,12 @@
 .pss-sat-check .ss-check { flex: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pss-canvas, .pss-shot { transition: none; }
+  .pss-canvas, .pss-shot, .pss-window { transition: none; }
 }
 .pss-sat .pss-sat-line { margin-top: 4px; }
 .pss-sat .pss-sat-check { margin-top: 8px; }
+.pss--ieum-tour .pss-sat p { text-wrap: balance; }
+.pss-nowrap { white-space: nowrap; }
 
 /* 홈 쪽 공용 스크롤 등장(global.css [data-reveal])이 kit Collapse 의 data-reveal 속성과 겹친다. 장면 안에서는 kit 동작으로 되돌린다 */
 html.motion-ok .pss .ss-collapse[data-reveal] {
