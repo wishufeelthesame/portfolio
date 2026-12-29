@@ -11,6 +11,8 @@ const projects = defineCollection({
     teamSize: z.string(),
     role: z.string(),
     contributionSummary: z.string(),
+    // AI 활용 한 줄: 홈 카드와 PDF 한눈에 보기에 쓴다. 자세한 내용은 src/data/pdf/*.ts의 aiUsage
+    aiSummary: z.string().optional(),
     status: z.enum(['live', 'completed', 'in-progress']),
     draft: z.boolean().default(false),
     order: z.number(),

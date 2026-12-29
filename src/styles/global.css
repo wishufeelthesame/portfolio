@@ -319,9 +319,95 @@
   list-style: decimal;
 }
 
+.project-detail .pd-ai {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.project-detail .pd-ai h3,
+.project-detail .pd-ai h4 {
+  font-weight: 600;
+}
+
+.project-detail .pd-ai h3 {
+  font-size: 1.125rem;
+}
+
+.project-detail .pd-ai-table-scroll {
+  overflow-x: auto;
+}
+
+.project-detail .pd-ai-table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: left;
+  overflow-wrap: break-word; /* 짧은 칸(55:45)이 글자 단위로 쪼개지지 않게 */
+}
+
+.project-detail .pd-ai-table :is(th, td) {
+  padding: 0.625rem;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+
+.project-detail .pd-ai-table th {
+  white-space: nowrap;
+}
+
+/* 휴대폰에서 3열 표는 옆으로 밀지 않아도 마지막 열까지 보이게 한다 */
+@media (max-width: 639px) {
+  .project-detail .pd-ai-table:not(:has(th:nth-child(4))) {
+    min-width: 0;
+  }
+
+  .project-detail .pd-ai-table:not(:has(th:nth-child(4))) tbody th {
+    white-space: normal;
+  }
+}
+
+.project-detail .pd-ai-note {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.project-detail .pd-ai-practices {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.project-detail .pd-ai-case {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.project-detail .pd-ai-case h4 {
+  margin-bottom: 0.5rem;
+}
+
+.project-detail .pd-ai-case dl {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.project-detail .pd-ai-case dt {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 @media (min-width: 640px) {
   .project-detail .pd-feature-details > div {
     grid-template-columns: 6rem minmax(0, 1fr);
+  }
+
+  .project-detail .pd-ai-case dl > div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.5rem;
   }
 }
 
@@ -536,3 +622,6 @@ html.motion-ok [data-reveal][data-reveal-delay="3"] {
     transition: none !important;
   }
 }
+
+/* OpenAI 공식 SVG는 안쪽 여백이 커서 다른 로고의 절반으로 보인다. 파일은 그대로 두고 표시만 키운다. */
+img[src$="/openai.svg"] { transform: scale(1.7); }

@@ -1,5 +1,5 @@
 ---
-// 홈 기술 스택: 레이어 카드 4장. 오른쪽 위 프로젝트 이름에 커서·키보드 포커스를 두면 그 프로젝트 기술만 남고 나머지는 흐려진다.
+// 홈 기술 스택: 레이어 카드 4장 + 아래 AI 도구 한 줄. 오른쪽 위 프로젝트 이름에 커서·키보드 포커스를 두면 그 프로젝트 기술만 남고 나머지는 흐려진다.
 // 기본은 모두 표시. 글자는 레이어 이름·기술 이름·프로젝트 이름뿐. 기술–프로젝트 연결은 사용자 확정표.
 import { getCollection } from 'astro:content';
 import type { SkillGroup, SkillItem } from '../types/profile';
@@ -27,24 +27,28 @@ const LAYERS = [
   { name: '데이터베이스', items: pick(['PostgreSQL', 'Oracle DB']) },
   { name: '인프라', items: pick(['nginx', 'Docker', 'Oracle Cloud (OCI)', 'AWS (EC2)', 'GitHub Actions', 'Git']) },
 ];
+// 레이어가 아니므로 연결선·네온 막대에서 빠지게 .sp-layers 밖에 둔다
+const TOOLS = pick(['Claude Code', 'Codex', 'Orca', 'OpenCode', 'Antigravity']);
 // profile.skills 는 모두 카드 위에 있어야 한다(새 항목이 빠지면 빌드에서 알린다)
-const placed = new Set(LAYERS.flatMap((l) => l.items).map((i) => i.name));
+const placed = new Set([...LAYERS.flatMap((l) => l.items), ...TOOLS].map((i) => i.name));
 const missing = [...byName.keys()].filter((n) => !placed.has(n));
 if (missing.length) throw new Error(`StackMap: 카드에 자리 없는 기술 ${missing.join(', ')}`);
 
-// 기술별 사용 프로젝트: 사용자 확정표. AWS (EC2)는 연결 없음
+// 기술별 사용 프로젝트: 사용자 확정표. AWS (EC2)는 국비 교육 내용이라 연결 없음
 const G = 'gamerin';
 const I = 'ieum';
+const T = 'ieum-tour';
 const USED: Record<string, string[]> = {
-  'Next.js': [G], React: [G], TypeScript: [G], 'Tailwind CSS': [G], 'JSP / JSTL': [I],
-  Java: [G, I], 'Spring Boot': [G], 'Spring MVC': [I], 'Spring Security': [G, I], 'Spring Data JPA': [G],
-  JWT: [G], Flyway: [G], MyBatis: [I], 'JUnit 5': [G, I], Tomcat: [I],
-  PostgreSQL: [G], 'Oracle DB': [I],
-  nginx: [G], Docker: [G], 'Oracle Cloud (OCI)': [G], 'GitHub Actions': [G, I], Git: [G, I],
+  'Next.js': [G], React: [G, T], TypeScript: [G], 'Tailwind CSS': [G], 'JSP / JSTL': [I],
+  Java: [G, I, T], 'Spring Boot': [G, T], 'Spring MVC': [I], 'Spring Security': [G, I], 'Spring Data JPA': [G, T],
+  JWT: [G], Flyway: [G], MyBatis: [I], 'JUnit 5': [G, I, T], Tomcat: [I],
+  PostgreSQL: [G, T], 'Oracle DB': [I],
+  nginx: [G], Docker: [G, T], 'Oracle Cloud (OCI)': [G], 'GitHub Actions': [G], Git: [G, I, T],
+  'Claude Code': [G, I, T], Codex: [G, I, T], Orca: [I, T], OpenCode: [I, T], Antigravity: [I, T],
 };
 
 const projects = (await getCollection('projects', ({ data }) => data.draft !== true))
-  .filter((p) => p.id === G || p.id === I)
+  .filter((p) => p.id === G || p.id === I || p.id === T)
   .sort((a, b) => a.data.order - b.data.order); // 홈 프로젝트 섹터 순서
 ---
 
@@ -77,6 +81,18 @@ const projects = (await getCollection('projects', ({ data }) => data.draft !== t
       </section>
     ))}
   </div>
+
+  <section class="sp-tools" aria-labelledby="sp-tools-name">
+    <h3 id="sp-tools-name" class="sp-name">AI 도구</h3>
+    <ul>
+      {TOOLS.map((item) => (
+        <li class="sp-tech" data-p={(USED[item.name] ?? []).join(' ')}>
+          <img src={withBase(item.icon)} alt="" aria-hidden="true" width="18" height="18" loading="eager" decoding="sync" />
+          <span class="sp-tech__name" translate="no">{item.name}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
 </div>
 
 <style>
@@ -94,6 +110,7 @@ const projects = (await getCollection('projects', ({ data }) => data.draft !== t
 
   .sp-layers { position: relative; display: grid; gap: 1.25rem; }
   .sp-layer { position: relative; transition: border-color 240ms ease, box-shadow 240ms ease; padding: 0.875rem 1rem 0.5rem; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); }
+  .sp-tools { margin-top: 1.25rem; padding: 0.875rem 1rem 0.5rem; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); }
   .sp-name { margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.5; font-weight: 600; color: var(--color-ink); }
   .sp-tech {
     display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; max-width: 100%; margin: 0 0.875rem 0.5rem 0;
@@ -105,7 +122,8 @@ const projects = (await getCollection('projects', ({ data }) => data.draft !== t
   /* 프로젝트 이름에 커서·포커스: 그 프로젝트가 안 쓴 기술은 흐리게.
      shortcut: 프로젝트 두 개를 선택자에 적음, 프로젝트가 늘면 선택자도 늘린다 */
   .sp[data-project='gamerin'] .sp-tech:not([data-p~='gamerin']),
-  .sp[data-project='ieum'] .sp-tech:not([data-p~='ieum']) { opacity: 0.3; }
+  .sp[data-project='ieum'] .sp-tech:not([data-p~='ieum']),
+  .sp[data-project='ieum-tour'] .sp-tech:not([data-p~='ieum-tour']) { opacity: 0.3; }
 
   /* 레이어 사이 연결: 세로 배치는 짧은 세로선, 네 칸 가로 배치는 칸 사이 가로선 */
   .sp-layer:not(:last-child)::after { content: ''; position: absolute; left: 1.5rem; bottom: calc(-1.25rem - 1px); width: 1px; height: 1.25rem; background: #a1a1aa; }

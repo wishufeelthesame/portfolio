@@ -4,7 +4,7 @@ import { normalizeBase } from '../src/utils/paths.ts'
 
 const base = normalizeBase(process.env.BASE_PATH)
 const origin = 'https://portfolio.invalid'
-const requiredFiles = ['index.html', 'print/index.html', 'projects/gamerin/index.html', 'projects/ieum/index.html', 'portfolio.pdf']
+const requiredFiles = ['index.html', 'print/index.html', 'projects/gamerin/index.html', 'projects/ieum/index.html', 'projects/ieum-tour/index.html', 'portfolio.pdf']
 const privateNames = new Set(['docs', 'AGENTS.md', 'CLAUDE.md', '.agents', '.claude', 'skills-lock.json', '_workspace'])
 const draftSlug = /template-springboot/i
 

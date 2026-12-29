@@ -32,6 +32,21 @@ export interface PdfFeature {
   };
 }
 
+/** 프로젝트별 AI 활용. 웹 상세·PDF가 같은 값을 쓴다 (컴포넌트: src/components/print/AiUsage.astro) */
+export interface PdfAiUsage {
+  /** 역할을 한 문장으로 */
+  title: string;
+  /** 무엇을 AI에 맡기고 무엇을 본인이 맡았는지 */
+  intro: string;
+  /** 역할·결정 표. rows의 칸 수는 columns와 같다 */
+  table: { columns: string[]; rows: string[][]; note?: string };
+  /** 활용 방식. 순서대로 번호가 붙는다 */
+  practices: { title: string; body: string }[];
+  cases: { title: string; steps: { label: string; text: string }[] }[];
+  /** 배운 점 */
+  lesson: string;
+}
+
 export interface PdfTable {
   id: string;
   label: string;
@@ -52,7 +67,7 @@ export interface PdfErd {
 }
 
 export interface PdfProject {
-  slug: 'gamerin' | 'ieum';
+  slug: 'gamerin' | 'ieum' | 'ieum-tour';
   /** "PART 1" 같은 순서 라벨은 레이아웃이 붙인다 */
   title: string;
   /** 예: "약 10개월 · 캡스톤디자인" (템플릿의 "00개월 차 프로젝트" 자리) */
@@ -90,6 +105,7 @@ export interface PdfProject {
     solution: string[];
     result: string;
   }[];
+  aiUsage: PdfAiUsage;
   reflection: {
     /** 템플릿: "해당 프로젝트에 대한 본인만의 주제" */
     title: string;

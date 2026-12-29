@@ -8,9 +8,10 @@ import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import ConcurrencySim from '../../components/stage/ConcurrencySim.astro';
 import ErdDiagram from '../../components/stage/ErdDiagram.astro';
 import ProjectStage from '../../components/stage/ProjectStage';
-import { getStageShots } from '../../components/stage/stage-shots';
+import { getStageShots, isStageSlug } from '../../components/stage/stage-shots';
 import TroubleshootingDetails from '../../components/print/TroubleshootingDetails.astro';
 import FeatureDetails from '../../components/print/FeatureDetails.astro';
+import AiUsage from '../../components/print/AiUsage.astro';
 import Screen from '../../components/print/Screen.astro';
 import Text from '../../components/print/Text.astro';
 import Arrow from '../../components/Arrow.astro';
@@ -54,7 +55,7 @@ const stageLabels = {
   gamerin: 'GamerIN 소개 영상: 프로필의 인증된 전적에서 멤버십 메뉴로 이동해 AI 주간 전적 리포트를 여는 장면. 결과 화면은 매주 월요일 04:00 KST에 만들어지는 AI 주간 전적 리포트입니다.',
   ieum: '이음 소개 영상. 실시간 채팅의 WebSocket 서버와 REST API를 통한 방 관리, 메시지 전송, 세션별 비동기 대기열과 메시지 멱등 키를 소개합니다. 이어서 휴가 신청서를 제출하면 결재함의 내 순번 대기에 문서가 들어오고, 문서 상세에서 결재 이력을 확인합니다. 최종 승인 시 연차 차감과 일정 등록이 이어집니다.',
 } as const;
-const stageSlug = project?.slug;
+const stageSlug = isStageSlug(project?.slug) ? project.slug : undefined; // 소개 연출은 장면이 있는 프로젝트만
 const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
 ---
 
@@ -125,9 +126,8 @@ const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
     </dl>
 
     <section aria-labelledby="metrics-title" class="mt-14">
-      <h2 id="metrics-title" class="text-[0.9375rem] leading-[1.5] font-semibold text-ink">핵심 검증 수치</h2>
+      <h2 id="metrics-title" class="text-[0.9375rem] leading-[1.5] font-semibold text-ink">핵심 결과</h2>
       <MetricList metrics={data.metrics} class="mt-4" />
-      <p class="mt-6 font-mono text-[0.75rem] leading-[1.8] text-muted">{data.stack.join(' · ')}</p>
     </section>
 
     {
@@ -198,6 +198,11 @@ const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
           ))}
         </section>
       )}
+
+      <section class="mt-16" aria-labelledby="ai-usage-title">
+        <SectionHeader id="ai-usage" title="AI 활용" />
+        <AiUsage usage={project.aiUsage} />
+      </section>
 
       <section class="mt-16">
         <SectionHeader id="reflection" title="느낀 점" />

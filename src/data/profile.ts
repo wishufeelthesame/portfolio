@@ -78,6 +78,17 @@ export const profile: ProfileData = {
         { name: 'JSP / JSTL', icon: '/icons/skills/java.svg' },
       ],
     },
+    {
+      // 공식 로고 원본 그대로. 출처: public/icons/skills/LICENSE-ai-tools.txt
+      category: 'AI Tools',
+      items: [
+        { name: 'Claude Code', icon: '/icons/skills/claude.svg' },
+        { name: 'Codex', icon: '/icons/skills/openai.svg' },
+        { name: 'Orca', icon: '/icons/skills/orca.png' },
+        { name: 'OpenCode', icon: '/icons/skills/opencode.svg' },
+        { name: 'Antigravity', icon: '/icons/skills/antigravity.svg' },
+      ],
+    },
   ],
   education: [
     {

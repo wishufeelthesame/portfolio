@@ -50,7 +50,7 @@ test('verify:build checks local HTML fragments under the configured base', async
   const cwd = await mkdtemp(join(tmpdir(), 'portfolio-paths-'))
   t.after(() => rm(cwd, { recursive: true, force: true }))
   const dist = join(cwd, 'dist')
-  const files = ['print', 'projects/gamerin', 'projects/ieum']
+  const files = ['print', 'projects/gamerin', 'projects/ieum', 'projects/ieum-tour']
   for (const file of files) {
     const directory = join(dist, file)
     await mkdir(directory, { recursive: true })

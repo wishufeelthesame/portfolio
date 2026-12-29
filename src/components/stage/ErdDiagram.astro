@@ -55,10 +55,10 @@ const linked = (t: string) => relations.flatMap((r) => (r.from === t ? [r.to] : 
           class:list={['ps-node ps-erd-table', mine && 'ps-erd-mine']}
           transform={`translate(${x} ${y})`}
           data-node={table}
-          data-desc={`${table} (${label})${mine ? ' · 본인 기능이 읽고 쓰는 테이블' : ''} · 연결: ${linked(table).join(', ') || '없음'}`}
+          data-desc={`${table} (${label}) · 연결: ${linked(table).join(', ') || '없음'}`}
           tabindex="0"
           role="button"
-          aria-label={`${table} ${label}${mine ? ', 본인 담당' : ''}`}
+          aria-label={`${table} ${label}`}
         >
           <rect width={W} height={H} rx="4" />
           <path d={`M0 42 H${W}`} />
