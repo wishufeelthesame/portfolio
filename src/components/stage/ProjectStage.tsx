@@ -12,7 +12,7 @@ import { PlayToggle } from './PlayToggle'
 import type { StageSlug } from './stage-shots'
 import './project-stage-scene.css'
 
-// 상세 페이지 맨 위 소개 연출. 근거: docs/site-motion/project/scenarios.md (G1, I1 확정)
+// 상세 페이지 맨 위 소개 연출.
 // 스크린샷 밖 글자는 src/data/pdf/*.ts 의 문장만 쓴다. 출처는 각 문구 옆 주석.
 // 스크린샷 좌표는 원본 화면 1440×900 CSS px 기준.
 
@@ -50,7 +50,7 @@ function Shots({ shots, view, cam, spots, aim }: { shots: Record<string, string>
   )
 }
 
-/* ───────────── GamerIN: 검증된 전적 → 멤버십 → AI 주간 리포트 (무한 반복) ───────────── */
+/* ───────────── GamerIN: 불러온 전적 → 멤버십 → AI 주간 리포트 (무한 반복) ───────────── */
 // 반복의 시작과 끝이 같은 장면(리포트 + 위성 3줄)이라 서버 렌더 poster 에서 이음매 없이 재생이 붙는다.
 // 처음으로 돌아가는 것도 원인이 보이게: 화면이 물러나고 커서가 사이드바 '프로필'을 누른다.
 
@@ -127,19 +127,19 @@ export function GamerinScene({ shots, paused, preview }: SceneProps) {
                 align="start"
                 states={{
                   // gamerin.ts intro
-                  tier: <p className="pss-sat-title">게임 API로 검증된<br />티어와 전적</p>,
+                  tier: <p className="pss-sat-title">게임 API로 불러온<br />티어와 전적</p>,
                   report: (
                     <span>
                       {/* gamerin.ts features[0].title, features[0].work[0] */}
                       <p className="pss-sat-title">AI 주간 전적 리포트</p>
-                      <p className="pss-sat-line">매주 월요일 04:00 KST</p>
+                      <p className="pss-sat-line">매주 월요일 새벽 4시<br />예시 화면</p>
                     </span>
                   ),
                 }}
               />
               <Collapse open={s.sat === 3}>
                 {/* gamerin.ts features[0].work[2] */}
-                <p className="pss-sat-line pss-sat-more">실패 시 규칙 기반 문장으로 대체</p>
+                <p className="pss-sat-line pss-sat-more">쓸 답이 없으면 규칙으로 만든 문장</p>
               </Collapse>
             </div>
             {layout === 'wide' && (
@@ -157,19 +157,17 @@ export function GamerinScene({ shots, paused, preview }: SceneProps) {
   )
 }
 
-/* ───────────── 이음: 채팅 서버 → 기안 제출 → 결재함 → 문서 상세(결과) (무한 반복) ───────────── */
-// 시작(poster)과 반복 시작은 채팅 장면. 사이드바 '결재'로 넘어가 새 기안을 올리고, 문서 상세 결과(체크 두 개)에서 끝난 뒤 채팅으로 되돌아간다.
-// 채팅 시나리오: docs/site-motion/project/ieum-chat-scenarios.md B안.
+/* ───────────── 이음: 채팅 서버 → 기안 작성 화면 → 결재함 → 문서 상세 (무한 반복) ───────────── */
+// 시작(poster)과 반복 시작은 채팅 장면. 사이드바 '결재'로 넘어가 기안 작성 화면을 보여 주고, 결재함에서 연 문서 상세에서 끝난 뒤 채팅으로 되돌아간다.
 // 결재 화면(김서연 계정)과 채팅 화면(박준호 계정)은 다른 계정 스크린샷이라 사이드바 '소통' 배지 수가 다르다(7, 2).
 // 화면을 바꿀 때는 카메라가 사이드바를 먼저 화면 밖으로 옮긴 뒤 크로스페이드해, 두 배지가 바뀌는 순간이 보이지 않게 한다. 헤더(사용자 이름)도 늘 화면 밖.
 
 type IView = 'write' | 'inbox' | 'detail' | 'chat'
-type IS = { view: IView; cam: 0 | 1 | 2 | 3 | 4 | 5 | 6; c1: boolean; c2: boolean; link: boolean; sat: 'approval' | 'rooms' | 'send' | 'verified'; aim: string; satOff: boolean }
+type IS = { view: IView; cam: 0 | 1 | 2 | 3 | 4 | 5 | 6; link: boolean; sat: 'approval' | 'rooms' | 'send' | 'verified'; aim: string; satOff: boolean }
 
 const I_SPOTS: Record<string, Spot> = {
   approve: [8, 140, 60, 52, 'chat'], // 채팅 화면 사이드바 '결재'
   compose: [1336, 106, 75, 32, 'inbox'], // 결재함 오른쪽 위 '기안 작성'
-  submit: [831, 660, 62, 38, 'write'], // 기안 작성 '제출'
   row: [122, 545, 250, 24, 'inbox'], // 휴가 신청서 - 2026-12-10 ~ 2026-12-11
 }
 const I_HISTORY: Spot = [796, 690, 100, 64, 'detail'] // 결재 이력의 승인 줄(연결선 끝)
@@ -189,7 +187,7 @@ const I_CAMS: Record<Layout, ICams> = {
 // 미리보기 판(704×440)은 40px 더 길어서, 문서 상세 카메라를 올려야 스크린샷 아래 회색 띠가 안 보인다(900 - 378/0.6 = 270)
 const I_CAMS_PREVIEW: ICams = [...I_CAMS.wide]
 I_CAMS_PREVIEW[2] = { ox: 88, oy: 270, k: 0.6 }
-const I_POSTER: IS = { view: 'chat', cam: 5, c1: false, c2: false, link: false, sat: 'rooms', aim: '', satOff: false }
+const I_POSTER: IS = { view: 'chat', cam: 5, link: false, sat: 'rooms', aim: '', satOff: false }
 const I_REST = { wide: { x: 300, y: 370 }, compact: { x: 70, y: 270 } }
 
 // 미리보기는 채팅 카드를 조금 짧게 노출하고 결재 결과에서 멈춘다.
@@ -220,12 +218,9 @@ async function ieumScript(a: Act<IS>, preview = false) {
   await a.wait(200)
   await a.click()
   await a.set({ view: 'write', cam: 0, aim: '', satOff: false })
-  await a.wait(1200)
+  await a.move(I_REST[a.layout])
+  await a.wait(2400)
   a.mark('write')
-  await a.set({ aim: 'submit' })
-  await a.move('submit')
-  await a.wait(300)
-  await a.click()
   await a.set({ view: 'inbox', cam: 1, aim: '' })
   await a.wait(1300)
   a.mark('inbox')
@@ -241,18 +236,14 @@ async function ieumScript(a: Act<IS>, preview = false) {
   await a.wait(700)
   await a.set({ link: true })
   await a.wait(700)
-  await a.set({ c1: true })
-  await a.wait(600)
-  await a.set({ c2: true })
   a.mark('done')
   if (preview) return
-  await a.wait(2400)
+  await a.wait(3000)
   // 결과 → 처음(채팅). 두 카메라(2, 5) 모두 사이드바·헤더가 화면 밖이라 배지 수(7, 2)가 바뀌는 순간이 안 보인다
   await a.set({ link: false })
   await a.wait(400)
   await a.set({ view: 'chat', cam: 5, sat: 'rooms' })
   await a.wait(500)
-  await a.set({ c1: false, c2: false }) // 위성 카드가 채팅 문구로 바뀐 뒤라 체크 풀림이 안 보인다
   await a.wait(700)
 }
 
@@ -287,9 +278,9 @@ export function IeumScene({ shots, paused, preview }: SceneProps) {
                   // ieum.ts features[1].work[1]: 최종 승인 시 휴가는 연차 차감·일정 등록
                   approval: (
                     <span>
-                      <p className="pss-sat-title">최종 승인 시</p>
-                      <p className="pss-sat-check"><Check on={s.c1} size={16} />연차 차감</p>
-                      <p className="pss-sat-check"><Check on={s.c2} size={16} />일정 등록</p>
+                      <p className="pss-sat-title">마지막 단계까지 승인하면</p>
+                      <p className="pss-sat-line">· 연차 차감</p>
+                      <p className="pss-sat-line">· 일정 등록</p>
                     </span>
                   ),
                   // ieum.ts features[2].role, work[0]
@@ -310,8 +301,8 @@ export function IeumScene({ shots, paused, preview }: SceneProps) {
                   // ieum.ts features[2].outcome
                   verified: (
                     <span>
-                      <p className="pss-sat-title">세션별 비동기 대기열 · 메시지 멱등 키</p>
-                      <p className="pss-sat-line">방 전체 지연 위험과 중복 전송을 제거</p>
+                      <p className="pss-sat-title">사람마다 따로 두는 전송 대기열</p>
+                      <p className="pss-sat-line">느린 연결이 방 전체를 막지 않고, 같은 메시지는 한 번만</p>
                     </span>
                   ),
                 }}
@@ -462,24 +453,24 @@ export function TourScene({ shots, paused, preview }: SceneProps) {
                   // ieum-tour.ts summary(프로젝트 소개. 홈 화면은 팀원이 만들어서 담당 문구를 붙이지 않는다)
                   home: (
                     <span>
-                      <p className="pss-sat-title">한 사이트에서 끝내는 여행사 홈페이지</p>
-                      <p className="pss-sat-line">상품 예약부터 비회원 <span className="pss-nowrap">조회·입금·환불</span> 처리까지</p>
+                      <p className="pss-sat-title">한곳에서 처리하는 여행사 홈페이지</p>
+                      <p className="pss-sat-line">예약 신청부터 비회원 조회, <span className="pss-nowrap">입금 확인, 환불까지</span></p>
                     </span>
                   ),
                   // ieum-tour.ts features[0].title, work[0]
                   apply: (
                     <span>
                       <p className="pss-sat-title">예약 금액 계산·신청 검증</p>
-                      {layout === 'wide' && <p className="pss-sat-line"><span className="pss-nowrap">연령별 요금·예약금(정액·비율)</span> 규칙을 서버에 구현</p>}
-                      <p className="pss-sat-line">화면이 보낸 금액과 다르면 409로 응답</p>
+                      {layout === 'wide' && <p className="pss-sat-line">화면과 같은 규칙으로 서버에서 다시 계산</p>}
+                      <p className="pss-sat-line">화면이 보낸 금액과 다르면 409로 거절</p>
                     </span>
                   ),
                   // ieum-tour.ts features[1].title, work[0], work[2]
                   lookup: (
                     <span>
                       <p className="pss-sat-title">비회원 예약 조회 확인</p>
-                      {layout === 'wide' && <p className="pss-sat-line">예약번호와 예약자 휴대폰을 확인해 조회 토큰을 발급</p>}
-                      <p className="pss-sat-line">예약번호별 5회 연속 실패 시 10분 차단</p>
+                      {layout === 'wide' && <p className="pss-sat-line">예약번호와 휴대폰 번호가 맞으면 조회 토큰을 발급</p>}
+                      <p className="pss-sat-line">5번 연속 틀리면 10분 차단</p>
                     </span>
                   ),
                   // ieum-tour.ts features[2].title, work[3], outcome
@@ -487,7 +478,7 @@ export function TourScene({ shots, paused, preview }: SceneProps) {
                     <span>
                       <p className="pss-sat-title">관리자 환불 등록·이체 완료</p>
                       {layout === 'wide' && <p className="pss-sat-check"><Check on={s.c1} size={16} /><span><span className="pss-nowrap">은행명·계좌번호·예금주는</span> 가린 값만 저장</span></p>}
-                      <p className="pss-sat-check"><Check on={s.c2} size={16} />대기 중인 환불에만 이체 완료를 기록</p>
+                      <p className="pss-sat-check"><Check on={s.c2} size={16} />대기 중인 환불만 이체 완료로 변경</p>
                     </span>
                   ),
                 }}

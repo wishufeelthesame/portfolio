@@ -10,7 +10,7 @@ const parts = Astro.props.text.split(/(`[^`]+`)/g).filter(Boolean);
 {
   parts.map((part) =>
     part.startsWith('`') && part.endsWith('`') ? (
-      <code class="rounded-[3px] bg-ink/[0.045] px-1 py-px font-mono text-[0.86em] break-all">{part.slice(1, -1)}</code>
+      <code class="rounded-[3px] bg-ink/[0.045] px-1 py-px font-mono text-[0.86em] wrap-anywhere">{part.slice(1, -1)}</code>
     ) : (
       part
     ),

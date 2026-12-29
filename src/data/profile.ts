@@ -5,7 +5,7 @@ export const profile: ProfileData = {
   englishName: 'Suh Jang Ho',
   handle: 'wishufeelthesame',
   role: 'Java / Spring 백엔드 개발자',
-  tagline: '직접 만든 서비스를 클라우드에 배포하며 동시성·비동기 문제를 풀어 온 백엔드 개발자입니다.',
+  tagline: '팀 프로젝트로 만든 서비스를 클라우드에 배포하며 동시성·비동기 문제를 풀어 온 백엔드 개발자입니다.',
   email: 'wishufeelthesame@gmail.com',
   links: [
     {
@@ -18,20 +18,31 @@ export const profile: ProfileData = {
   coreStrengths: [
     {
       title: '동시성·데이터 정합성',
-      summary: '요청이 겹쳐도 상태가 어긋나지 않도록 잠금 순서와 멱등 처리를 설계합니다 — GamerIN 결제·업로드·인증, 이음 전자결재',
+      summary: '요청이 겹쳐도 데이터가 어긋나지 않도록 잠금 순서를 맞추고 중복 요청을 걸러 냈습니다. (GamerIN 결제·업로드·로그인, 이음 전자결재·채팅, 이음여행 예약·환불)',
     },
     {
       title: '비동기 처리·장애 격리',
-      summary: '오래 걸리는 작업은 요청과 분리해 느린 외부 의존성이 서비스 전체를 막지 않게 합니다 — GamerIN 업로드·AI 리포트, 이음 채팅',
+      summary: '오래 걸리는 작업을 요청에서 떼어 내, 느린 외부 API나 연결 하나가 서비스 전체를 막지 않게 했습니다. (GamerIN 업로드·AI 리포트, 이음 채팅)',
     },
     {
-      title: '보안 경계·배포 자동화',
-      summary: '프록시·결제 토큰·접근 권한 위험을 코드와 인프라 설정에서 막고 클라우드 배포까지 맡습니다 — GamerIN 인프라·결제, 이음 채팅',
+      title: '보안·클라우드 배포',
+      summary: '프록시와 결제 토큰, 접근 권한에서 생길 수 있는 위험을 막고 클라우드 배포를 맡았습니다. (GamerIN 배포·결제, 이음 채팅)',
     },
   ],
   skills: [
     {
-      category: 'Backend',
+      category: '프론트엔드',
+      items: [
+        { name: 'TypeScript', icon: '/icons/skills/typescript.svg' },
+        { name: 'React', icon: '/icons/skills/react.svg' },
+        { name: 'Next.js', icon: '/icons/skills/nextjs.svg' },
+        { name: 'Tailwind CSS', icon: '/icons/skills/tailwindcss.svg' },
+        // skill-icons에 JSP 아이콘 없음, Java 로고를 같이 씀
+        { name: 'JSP / JSTL', icon: '/icons/skills/java.svg' },
+      ],
+    },
+    {
+      category: '백엔드',
       items: [
         { name: 'Java', icon: '/icons/skills/java.svg' },
         { name: 'Spring Boot', icon: '/icons/skills/spring.svg' },
@@ -49,38 +60,29 @@ export const profile: ProfileData = {
       ],
     },
     {
-      category: 'Database',
+      category: '데이터베이스',
       items: [
         { name: 'PostgreSQL', icon: '/icons/skills/postgresql.svg' },
         { name: 'Oracle DB', icon: '/icons/skills/oracle.svg' },
       ],
     },
     {
-      category: 'Infra & DevOps',
+      category: '인프라',
       items: [
         // skill-icons에 OCI 전용 아이콘 없음, Oracle 로고를 같이 씀
         { name: 'Oracle Cloud (OCI)', icon: '/icons/skills/oracle.svg' },
         { name: 'AWS (EC2)', icon: '/icons/skills/aws.svg' },
         { name: 'Docker', icon: '/icons/skills/docker.svg' },
         { name: 'nginx', icon: '/icons/skills/nginx.svg' },
+        // 공식 로고(https://caddyserver.com/resources/images/logo-light.svg)의 아이콘을 skill-icons와 같은 타일에 얹음
+        { name: 'Caddy', icon: '/icons/skills/caddy.svg' },
         { name: 'GitHub Actions', icon: '/icons/skills/githubactions.svg' },
         { name: 'Git', icon: '/icons/skills/git.svg' },
       ],
     },
     {
-      category: 'Frontend',
-      items: [
-        { name: 'TypeScript', icon: '/icons/skills/typescript.svg' },
-        { name: 'React', icon: '/icons/skills/react.svg' },
-        { name: 'Next.js', icon: '/icons/skills/nextjs.svg' },
-        { name: 'Tailwind CSS', icon: '/icons/skills/tailwindcss.svg' },
-        // skill-icons에 JSP 아이콘 없음, Java 로고를 같이 씀
-        { name: 'JSP / JSTL', icon: '/icons/skills/java.svg' },
-      ],
-    },
-    {
       // 공식 로고 원본 그대로. 출처: public/icons/skills/LICENSE-ai-tools.txt
-      category: 'AI Tools',
+      category: 'AI 도구',
       items: [
         { name: 'Claude Code', icon: '/icons/skills/claude.svg' },
         { name: 'Codex', icon: '/icons/skills/openai.svg' },
@@ -94,7 +96,7 @@ export const profile: ProfileData = {
     {
       institution: '청주대학교',
       program: '인공지능소프트웨어학과 (학사)',
-      period: '2027 졸업 예정',
+      period: '2027.02 졸업 예정',
       details: [],
     },
     {
@@ -106,7 +108,7 @@ export const profile: ProfileData = {
   ],
   certifications: [
     // 직무 관련도 순: 개발 → 전자·하드웨어 → 문서 작성 → 그래픽 → 기타
-    { name: '정보처리기사 (필기)', date: '2026' },
+    { name: '정보처리기사 필기 합격', date: '2026' },
     { name: 'Gemini Certified University Student', date: '2026' },
     { name: '전자기능사', date: '2020' },
     { name: 'ITQ 아래한글 B등급', date: '2014' },
@@ -116,7 +118,7 @@ export const profile: ProfileData = {
   ],
   awards: [
     {
-      name: '청주대 인공지능 캡스톤디자인 경진대회 장려상',
+      name: '청주대 인공지능 캡스톤디자인 경진대회 장려상 (GamerIN)',
       issuer: '청주대학교 인공지능소프트웨어학과',
       date: '2026',
     },

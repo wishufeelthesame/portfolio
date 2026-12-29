@@ -42,7 +42,7 @@ const specColumns = [
 const strengthScenes = [
   { kind: 'lock', label: '개념 도식: 같은 행에 동시에 들어온 두 요청이 행 잠금으로 한 번에 하나씩 처리됩니다' },
   { kind: 'async', label: '개념 도식: 업로드 요청에 202로 바로 답하고, 검열·인코딩 작업은 큐에서 뒤에 처리됩니다' },
-  { kind: 'guard', label: '개념 도식: 프록시 로그에서 pg_token과 Referer를 지우고, 배포 스크립트가 빌드·기동·검사·재적용을 차례로 실행합니다' },
+  { kind: 'guard', label: '개념 도식: 프록시 로그에서 pg_token과 Referer를 지우고, 배포 스크립트가 빌드·실행·설정 검사·재적용을 차례로 실행합니다' },
 ] as const;
 
 const wrap = 'mx-auto w-full max-w-[1200px] px-4 md:px-6';
@@ -55,7 +55,7 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
     <header class="sticky top-0 z-40 border-b border-rule bg-paper">
       <div class:list={[wrap, 'flex h-14 items-center justify-between gap-3 md:gap-4']}>
         <a href={withBase('/')} class="shrink-0 text-[0.9375rem] font-bold tracking-[-0.01em] text-ink">포트폴리오</a>
-        <nav aria-label="섹션 목차" class="min-w-0">
+        <nav aria-label="섹션 목차" class="min-w-0 overflow-x-auto">
           <ul class="flex items-center gap-x-3 text-[0.75rem] font-medium sm:gap-x-4 sm:text-[0.8125rem] md:gap-x-6 md:text-[0.875rem]">
             {
               sections.map((s, i) => (
@@ -117,11 +117,11 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
               <dl
                 data-hero-enter
                 style="--stagger:3"
-                class="mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-rule pt-5 text-[0.875rem] leading-[1.6]"
+                class="mt-6 grid grid-cols-[auto_1fr] items-center gap-x-4 border-t border-rule pt-3 text-[0.875rem] leading-[1.6]"
               >
                 <dt class="whitespace-nowrap text-meta">Email</dt>
                 <dd class="min-w-0">
-                  <a href={`mailto:${profile.email}`} class="link font-mono text-[0.8125rem] break-all">{profile.email}</a>
+                  <a href={`mailto:${profile.email}`} class="link inline-flex min-h-11 items-center font-mono text-[0.8125rem] break-all">{profile.email}</a>
                 </dd>
                 {
                   profile.links.map((l) => (
@@ -133,7 +133,7 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
                         ) : (
                           <a
                             href={withBase(l.href)}
-                            class="link font-mono text-[0.8125rem] break-all"
+                            class="link inline-flex min-h-11 items-center font-mono text-[0.8125rem] break-all"
                             {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                           >
                             {l.display ?? l.href.replace(/^https?:\/\//, '')}
@@ -154,6 +154,9 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
                 </a>
                 <a href="#about" class="link inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-muted">
                   소개 · 기술 스택
+                </a>
+                <a href={withBase('/portfolio.pdf')} download class="link inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-muted">
+                  PDF 받기
                 </a>
               </div>
             </div>
@@ -266,7 +269,7 @@ const h3 = 'text-[0.9375rem] leading-[1.5] font-semibold text-ink';
         </div>
       </section>
     </main>
-    <SiteFooter showPdfLinks />
+    <SiteFooter />
   </div>
 </BaseLayout>
 

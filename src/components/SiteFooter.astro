@@ -3,13 +3,14 @@ import { profile } from '../data/profile';
 import { withBase } from '../utils/paths';
 
 interface Props {
-  showPdfLinks?: boolean;
+  /** 상세 페이지 본문 폭에 맞춘다 */
+  narrow?: boolean;
 }
 
-const { showPdfLinks = false } = Astro.props;
+const { narrow = false } = Astro.props;
 const github = profile.links.find(({ label }) => label === 'GitHub');
 ---
-<footer class="mx-auto w-full max-w-[1200px] px-4 pt-12 pb-8 text-sm text-muted md:px-6 md:pt-16">
+<footer class:list={['mx-auto w-full pt-12 pb-8 text-sm text-muted md:pt-16', narrow ? 'max-w-3xl px-5 sm:px-8' : 'max-w-[1200px] px-4 md:px-6']}>
   <div class="grid gap-6 border-t border-rule pt-6 sm:grid-cols-[minmax(0,1fr)_auto]">
     <div>
       <p class="font-semibold text-ink">{profile.name} · {profile.role}</p>
@@ -17,17 +18,17 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
     </div>
     <div>
       <p class="font-semibold text-ink">Contact</p>
-      <ul class="mt-2 space-y-1 font-mono wrap-anywhere">
-        <li><a class="link" href={`mailto:${profile.email}`}>{profile.email}</a></li>
-        {github && <li><a class="link" href={github.href} rel="noopener">{github.display ?? github.href}</a></li>}
+      <ul class="font-mono wrap-anywhere">
+        <li><a class="link inline-flex min-h-11 items-center" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        {github && <li><a class="link inline-flex min-h-11 items-center" href={github.href} rel="noopener">{github.display ?? github.href}</a></li>}
       </ul>
     </div>
   </div>
-  <div class="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t border-rule pt-4 text-[0.8125rem]">
+  <div class="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 border-t border-rule pt-2 text-[0.8125rem]">
     <p>© 2026 {profile.englishName}</p>
-    {showPdfLinks && <div class="flex flex-wrap gap-x-4 gap-y-1">
-      <a class="link" href={withBase('/portfolio.pdf')} download>PDF 다운로드</a>
-      <a class="link" href={withBase('/print')}>인쇄용 미리보기</a>
-    </div>}
+    <div class="flex flex-wrap gap-x-4 gap-y-1">
+      <a class="link inline-flex min-h-11 items-center" href={withBase('/portfolio.pdf')} download>PDF 다운로드</a>
+      <a class="link inline-flex min-h-11 items-center" href={withBase('/print')}>인쇄용 미리보기</a>
+    </div>
   </div>
 </footer>

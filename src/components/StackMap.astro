@@ -1,6 +1,6 @@
 ---
 // 홈 기술 스택: 레이어 카드 4장 + 아래 AI 도구 한 줄. 오른쪽 위 프로젝트 이름에 커서·키보드 포커스를 두면 그 프로젝트 기술만 남고 나머지는 흐려진다.
-// 기본은 모두 표시. 글자는 레이어 이름·기술 이름·프로젝트 이름뿐. 기술–프로젝트 연결은 사용자 확정표.
+// 기본은 모두 표시. 글자는 레이어 이름·기술 이름·프로젝트 이름뿐. 기술–프로젝트 연결은 USED 표.
 import { getCollection } from 'astro:content';
 import type { SkillGroup, SkillItem } from '../types/profile';
 import { withBase } from '../utils/paths';
@@ -25,7 +25,7 @@ const LAYERS = [
     items: pick(['Java', 'Spring Boot', 'Spring MVC', 'Spring Security', 'Spring Data JPA', 'JWT', 'Flyway', 'MyBatis', 'JUnit', 'Tomcat']),
   },
   { name: '데이터베이스', items: pick(['PostgreSQL', 'Oracle DB']) },
-  { name: '인프라', items: pick(['nginx', 'Docker', 'Oracle Cloud (OCI)', 'AWS (EC2)', 'GitHub Actions', 'Git']) },
+  { name: '인프라', items: pick(['nginx', 'Caddy', 'Docker', 'Oracle Cloud (OCI)', 'AWS (EC2)', 'GitHub Actions', 'Git']) },
 ];
 // 레이어가 아니므로 연결선·네온 막대에서 빠지게 .sp-layers 밖에 둔다
 const TOOLS = pick(['Claude Code', 'Codex', 'Orca', 'OpenCode', 'Antigravity']);
@@ -34,7 +34,7 @@ const placed = new Set([...LAYERS.flatMap((l) => l.items), ...TOOLS].map((i) => 
 const missing = [...byName.keys()].filter((n) => !placed.has(n));
 if (missing.length) throw new Error(`StackMap: 카드에 자리 없는 기술 ${missing.join(', ')}`);
 
-// 기술별 사용 프로젝트: 사용자 확정표. 팀원이 설정했어도 그 프로젝트에 들어간 기술이면 연결한다
+// 기술별 사용 프로젝트. 팀원이 설정했어도 그 프로젝트에 들어간 기술이면 연결한다
 const G = 'gamerin';
 const I = 'ieum';
 const T = 'ieum-tour';
@@ -43,7 +43,7 @@ const USED: Record<string, string[]> = {
   Java: [G, I, T], 'Spring Boot': [G, T], 'Spring MVC': [I], 'Spring Security': [G, I, T], 'Spring Data JPA': [G, T],
   JWT: [G], Flyway: [G], MyBatis: [I], JUnit: [G, I, T], Tomcat: [I],
   PostgreSQL: [G, T], 'Oracle DB': [I],
-  nginx: [G, T], Docker: [G, T], 'Oracle Cloud (OCI)': [G], 'GitHub Actions': [G, T], 'AWS (EC2)': [T], Git: [G, I, T],
+  nginx: [G, T], Caddy: [G, T], Docker: [G, T], 'Oracle Cloud (OCI)': [G], 'GitHub Actions': [G, I, T], 'AWS (EC2)': [T], Git: [G, I, T],
   'Claude Code': [G, I, T], Codex: [G, I, T], Orca: [I, T], OpenCode: [I, T], Antigravity: [I, T],
 };
 

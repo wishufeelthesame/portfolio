@@ -76,6 +76,7 @@
 .ps-sim-buttons button { border: 1px solid var(--color-rule); background: var(--color-surface); }
 .ps-sim-buttons button:hover, .ps-sim-mode button:hover { border-color: var(--color-ink); }
 .ps-sim-buttons button[hidden] { display: none; }
+.ps-sim-buttons button:disabled { border-color: var(--color-rule); color: var(--color-meta); opacity: 0.6; cursor: default; }
 .ps-sim :is(button):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .ps-sim-count { margin-left: 0.25rem; color: var(--color-meta); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 

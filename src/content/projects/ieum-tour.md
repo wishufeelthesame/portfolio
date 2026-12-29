@@ -1,12 +1,11 @@
 ---
 title: "이음여행 (IEUM Tour)"
-subtitle: "상품 조회부터 예약 신청·비회원 조회·입금·환불 처리까지 한 사이트에서 끝내는 여행사 홈페이지"
-origin: "국비 지원 과정 팀 프로젝트"
+subtitle: "예약 신청부터 비회원 조회, 입금 확인, 환불까지 한곳에서 처리하는 여행사 홈페이지"
+origin: "쌍용교육센터 팀 프로젝트"
 period: "2026.12.01 ~ 2026.12.24"
-teamSize: "6명 — 상품 2, 예약·결제 2, 콘텐츠·운영 1, 팀장·공통 1"
-role: "예약·결제(고객 쪽) 담당 · 금액 계산·비회원 조회 확인·환불"
+teamSize: "6명 (상품 2, 예약·결제 2, 콘텐츠·운영 1, 팀장·공통 1)"
+role: "고객 예약·환불 담당 · 금액 계산, 비회원 조회"
 contributionSummary: "예약 금액 계산과 신청 검증, 비회원 예약 조회 확인, 관리자 환불 등록·이체 완료 기능을 맡았습니다. 핵심 방식을 정해 팀과 합의하고, 구현은 대부분 AI 코딩 도구로 한 뒤 직접 검토했습니다."
-aiSummary: "좌석 잠금과 조회 토큰 같은 핵심 방식을 정하고, 구현은 대부분 AI에 맡긴 뒤 코드를 직접 검토했습니다."
 status: "completed"
 draft: false
 order: 3
@@ -20,27 +19,27 @@ stack:
   - "JUnit 6 · Testcontainers"
   - "Gradle"
 metrics:
-  - label: "예약 신청 검증"
-    value: "서버 금액 재계산 · 마지막 좌석 동시 신청 확인"
-  - label: "비회원 조회 검증"
-    value: "반복 실패 차단 · 동시 요청 시 실패 기록 상한 확인"
-  - label: "환불 처리 검증"
-    value: "서버 통합 테스트 · 로컬에서 신청~이체 완료 흐름 확인"
+  - label: "예약 신청"
+    value: "서버에서 금액 재계산 · 마지막 좌석은 한 건만 접수"
+  - label: "비회원 조회"
+    value: "5번 틀리면 10분 차단 · 요청이 몰려도 유지"
+  - label: "환불 처리"
+    value: "중복 환불 등록 방지 · 계좌는 가린 값만 저장"
 links:
-  - label: "GitHub Repository"
+  - label: "GitHub"
     href: "https://github.com/fds213/ieum-tour-team"
 architectureId: "none"
 logo: "../../assets/projects/ieum-tour/logo-mark.svg"
-# 출처: 팀 저장소의 목업 서버(dev:mock)를 띄워 직접 촬영한 화면. 화면 속 이름·계좌는 모두 가짜 데이터
+# 출처: 팀 저장소의 목업 서버(dev:mock)를 띄워 직접 촬영한 화면. 화면 속 이름·계좌는 모두 예시 데이터
 screenshots:
   - src: "../../assets/projects/ieum-tour/home.png"
     alt: "이음여행 홈 화면: 여행 검색 영역과 추천 상품"
-    caption: "이음여행 홈"
+    caption: "이음여행 홈 (팀원 담당 기능)"
   - src: "../../assets/projects/ieum-tour/stage-complete.png"
     alt: "예약 신청 완료 화면: 예약번호와 예약금 입금 안내"
     caption: "예약 신청 완료"
   - src: "../../assets/projects/ieum-tour/lookup.png"
-    alt: "비회원 예약 조회 화면: 예약번호와 예약자 휴대폰번호 입력"
+    alt: "비회원 예약 조회 화면: 예약번호와 예약자 휴대폰 번호 입력"
     caption: "비회원 예약 조회"
   - src: "../../assets/projects/ieum-tour/stage-refund-confirm.png"
     alt: "관리자 환불 이체 확인 창: 환불 금액과 이체 완료 기록 버튼"
@@ -51,7 +50,4 @@ screenshots:
   - src: "../../assets/projects/ieum-tour/detail.png"
     alt: "고객 예약 상세 화면: 예약 상태, 잔금 입금 안내, 금액, 여행자"
     caption: "고객 예약 상세"
-  - src: "../../assets/projects/ieum-tour/refunds.png"
-    alt: "관리자 환불 목록 화면: 환불 대기 목록과 이체 확인 버튼"
-    caption: "관리자 환불 목록·이체 완료"
 ---

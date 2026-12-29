@@ -37,6 +37,7 @@ const relations = diagram.relations.map((r) => {
 const linked = (t: string) => relations.flatMap((r) => (r.from === t ? [r.to] : r.to === t ? [r.from] : []));
 ---
 <div class="ps-erd-wrap" data-ps-graph>
+  <p class="scroll-hint">옆으로 밀어서 볼 수 있습니다.</p>
   <div class="project-detail-erd" role="region" aria-label="데이터 구조 그림, 가로 스크롤">
     <svg class="ps-erd" viewBox={`0 0 1000 ${diagram.height}`} role="group" aria-label="주요 테이블과 외래키 관계">
       <defs>

@@ -6,7 +6,7 @@ import { useReducedMotion } from '../../stageshow/kit/reduced-motion'
 import { PlayToggle } from './PlayToggle'
 import './strength-stage.css'
 
-// 홈 "핵심 역량" 칸마다 붙는 작은 개념 도식. 근거: docs/site-motion/home/strengths/REHEARSAL.md
+// 홈 "핵심 역량" 칸마다 붙는 작은 개념 도식.
 // 화면 글자는 src/data/profile.ts · src/data/pdf/*.ts 에 있는 용어만 쓴다(출처는 각 장면 주석).
 // 재생: 화면에 보이는 동안 계속 반복. 화면 밖·탭 숨김이면 Stage 가 멈추고, reduced-motion 이면 poster(끝 장면) 정지 화면.
 // 도식을 누르면(클릭·Enter·Space) 정지해 끝 장면을 보이고, 다시 누르면 재개.
@@ -179,10 +179,10 @@ function AsyncScene({ gate, paused }: SceneProps) {
   )
 }
 
-/* ── 3. 보안 경계·배포 자동화: 프록시 로그에서 결제 토큰을 지우고(gamerin.ts features[1].work), 배포 스크립트가 빌드·기동·검사·재적용을 차례로 (gamerin.ts features[2].work) ── */
+/* ── 3. 보안·클라우드 배포: 프록시 로그에서 결제 토큰을 지우고(gamerin.ts features[1].work), 배포 스크립트가 빌드·실행·설정 검사·재적용을 차례로 (gamerin.ts features[2].work) ── */
 type GS = { cut: number; step: number }
 const G_END: GS = { cut: 2, step: 4 }
-const STEPS = ['빌드', '기동', '검사', '재적용']
+const STEPS = ['빌드', '실행', '설정 검사', '재적용']
 const guardScript = async (a: Act<GS>, first: boolean, gate: Gate) => {
   // 다시 재생: 카드는 그대로 두고 지운 줄과 체크만 되돌린다(체크는 지워지지 않고 흐려진다)
   await a.set({ cut: 0, step: 0 })

@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../utils/paths';
+
 interface Props {
   title: string;
   description: string;
@@ -15,11 +17,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#FAFAF8" />
 <link rel="canonical" href={canonical} />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 <meta property="og:type" content="website" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
+<meta property="og:image" content={new URL(withBase('/og.png'), Astro.site)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

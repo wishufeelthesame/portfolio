@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { withBase } from '../utils/paths';
+---
+<BaseLayout title={`찾는 페이지가 없습니다 — ${profile.name}`} description="주소가 바뀌었거나 없는 페이지입니다.">
+  <main id="main" class="mx-auto max-w-3xl px-5 py-24 sm:px-8">
+    <h1 class="text-[2rem] leading-[1.2] font-bold tracking-[-0.03em]">찾는 페이지가 없습니다.</h1>
+    <p class="mt-3 text-muted">주소가 바뀌었거나 없는 페이지입니다.</p>
+    <a href={withBase('/')} class="link mt-6 inline-flex min-h-11 items-center">포트폴리오 홈으로</a>
+  </main>
+</BaseLayout>

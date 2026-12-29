@@ -3,11 +3,13 @@ import type { PdfAiUsage } from '../../types/pdf';
 import Text from './Text.astro';
 
 // 웹 상세와 PDF가 함께 쓴다. 스타일: PDF는 print.css, 웹은 global.css의 .project-detail .pd-ai
-const { usage } = Astro.props as { usage: PdfAiUsage };
+// lesson=false: PDF는 배운 점을 느낀 점 쪽에 둔다
+const { usage, lesson = true } = Astro.props as { usage: PdfAiUsage; lesson?: boolean };
 ---
 <div class="pd-ai">
   <h3><Text text={usage.title} /></h3>
   <p><Text text={usage.intro} /></p>
+  {usage.table.columns.length > 3 && <p class="scroll-hint">옆으로 밀어서 볼 수 있습니다.</p>}
   <div class="pd-ai-table-scroll">
     <table class="pd-ai-table">
       <thead><tr>{usage.table.columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
@@ -20,14 +22,16 @@ const { usage } = Astro.props as { usage: PdfAiUsage };
   <ol class="pd-solution pd-ai-practices">
     {usage.practices.map(({ title, body }) => <li><strong><Text text={title} /></strong> <Text text={body} /></li>)}
   </ol>
-  {usage.cases.map(({ title, steps }, index) => (
+  {usage.cases.map(({ title, steps }) => (
     <section class="pd-ai-case">
-      <h4>사례 {index + 1}. <Text text={title} /></h4>
+      <h4>사례: <Text text={title} /></h4>
       <dl>{steps.map(({ label, text }) => <div><dt>{label}</dt><dd><Text text={text} /></dd></div>)}</dl>
     </section>
   ))}
-  <section class="pd-ai-case">
-    <h4>배운 점</h4>
-    <p><Text text={usage.lesson} /></p>
-  </section>
+  {lesson && (
+    <section class="pd-ai-case">
+      <h4>배운 점</h4>
+      <p><Text text={usage.lesson} /></p>
+    </section>
+  )}
 </div>

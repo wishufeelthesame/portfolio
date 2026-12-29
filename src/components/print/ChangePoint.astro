@@ -7,7 +7,7 @@ const { point } = Astro.props as { point: string | { why: string; change: string
   <li><Text text={point} /></li>
 ) : (
   <li>
-    <strong>이유</strong>{' '}<Text text={point.why} /><br />
+    <strong>문제</strong>{' '}<Text text={point.why} /><br />
     <strong>변경</strong>{' '}<Text text={point.change} />
   </li>
 )}

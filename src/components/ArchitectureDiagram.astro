@@ -54,8 +54,8 @@ const diagrams: Record<'gamerin' | 'ieum', Diagram> = {
     height: 350,
     title: 'GamerIN 시스템 구성도',
     desc:
-      '브라우저(PWA)의 HTTPS 요청이 Caddy(443)와 nginx를 거쳐 Next.js 15 프론트엔드와 Spring Boot 3.5 백엔드로 전달되고, 백엔드는 PostgreSQL 16과 FFmpeg, OpenAI, Riot·HenrikDev, KakaoPay에 연결된다.',
-    caption: '요청 흐름: 브라우저 → Caddy → nginx → Next.js · Spring Boot → PostgreSQL. 외부 API와 미디어 처리는 백엔드에서만 호출한다.',
+      '브라우저(PWA)의 HTTPS 요청이 Caddy(443)와 nginx를 거쳐 Next.js 15 프론트엔드와 Spring Boot 3.5 백엔드로 전달되고, 백엔드는 PostgreSQL 16과 OpenAI 검열 API, 주간 리포트 LLM, 게임 전적 API, KakaoPay에 연결된다. 영상 인코딩(FFmpeg)은 백엔드 안에서 실행한다.',
+    caption: '요청 흐름: 브라우저 → Caddy → nginx → Next.js · Spring Boot → PostgreSQL. 외부 API 호출과 영상 인코딩은 백엔드에서만 합니다.',
     groups: [{ x: 150, y: 16, w: 416, h: 318, label: 'OCI A1 · Docker Compose' }],
     boxes: [
       { x: 16, y: 150, w: 116, title: 'Browser · PWA', lines: ['HTTPS 요청', 'SSE 구독'] },
@@ -67,16 +67,16 @@ const diagrams: Record<'gamerin' | 'ieum', Diagram> = {
         y: 136,
         w: 180,
         title: 'Spring Boot 3.5',
-        lines: ['JWT + Refresh Rotation', '카카오페이 테스트 결제 · 복구', 'upload_jobs 비동기 워커', 'FOR UPDATE SKIP LOCKED'],
+        lines: ['JWT + Refresh Rotation', '카카오페이 테스트 결제 · 복구', 'upload_jobs 워커 · FFmpeg H.264', 'FOR UPDATE SKIP LOCKED'],
         accent: true,
       },
-      { x: 370, y: 256, w: 180, title: 'PostgreSQL 16', lines: ['47 테이블', 'Flyway 마이그레이션 52'] },
+      { x: 370, y: 256, w: 180, title: 'PostgreSQL 16', lines: ['테이블 47개', 'Flyway 마이그레이션 52개'] },
       {
         x: 588,
         y: 128,
         w: 124,
-        title: '미디어 · 외부 API',
-        lines: ['FFmpeg H.264', 'OpenAI Moderation', 'OpenAI LLM', 'Riot · HenrikDev', 'KakaoPay'],
+        title: '외부 API',
+        lines: ['OpenAI Moderation', '주간 리포트 LLM', '게임 전적 API', 'KakaoPay'],
       },
     ],
     edges: [
@@ -155,6 +155,7 @@ const edgeAttrs = (e: Edge) => (interactive ? { 'data-from': e.from.join(' '), '
 {
   diagram && (
     <figure class:list={['arch-figure print-avoid-break', className]} data-ps-graph={interactive ? '' : undefined}>
+      {interactive && <p class="scroll-hint">옆으로 밀어서 볼 수 있습니다.</p>}
       <div class="arch-scroll overflow-x-auto rounded-md border border-rule bg-surface p-3 sm:p-4">
         <svg
           class="arch-svg block h-auto w-full min-w-[600px]"
@@ -225,8 +226,8 @@ const edgeAttrs = (e: Edge) => (interactive ? { 'data-from': e.from.join(' '), '
         </svg>
       </div>
       {interactive && (
-        <p class="ps-graph-desc" data-ps-desc aria-live="polite" data-default="상자에 마우스를 올리거나 Tab으로 이동하면 연결과 설명이 강조됩니다.">
-          상자에 마우스를 올리거나 Tab으로 이동하면 연결과 설명이 강조됩니다.
+        <p class="ps-graph-desc" data-ps-desc aria-live="polite" data-default="상자를 가리키거나 누르면 연결된 선과 설명이 강조됩니다.">
+          상자를 가리키거나 누르면 연결된 선과 설명이 강조됩니다.
         </p>
       )}
       <figcaption class="arch-caption mt-3 text-[0.8125rem] leading-[1.6] text-meta">{diagram.caption}</figcaption>

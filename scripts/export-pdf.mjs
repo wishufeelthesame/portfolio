@@ -95,14 +95,14 @@ async function exportPdf() {
         if (!response?.ok()) throw new Error(`Failed to load ${url} (HTTP ${response?.status()})`)
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(200)
-        await page.pdf({ path: tempPdf, format: 'A4', printBackground: true, preferCSSPageSize: true, tagged: true })
+        await page.pdf({ path: tempPdf, format: 'A4', printBackground: true, preferCSSPageSize: true, tagged: true, outline: true })
       } finally {
         await browser.close()
       }
     } else {
       console.log('Playwright import unavailable. Exporting with the Chrome CLI.')
       await promisify(execFile)(chrome, [
-        '--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer',
+        '--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', '--generate-pdf-document-outline',
         `--user-data-dir=${join(temporary, 'chrome')}`, `--print-to-pdf=${tempPdf}`, url,
       ], { timeout: 60_000 })
     }

@@ -3,6 +3,16 @@
 @page {
   size: A4 portrait;
   margin: 15mm 14mm;
+
+  @bottom-center {
+    content: counter(page);
+    font: 8pt var(--font-mono);
+    color: #71717a;
+  }
+}
+
+@page :first {
+  @bottom-center { content: none; }
 }
 
 /* ── 화면 미리보기 ─────────────────────────────── */
@@ -233,11 +243,10 @@
 }
 .pd-screen .arch-scroll { overflow: visible; padding: 2mm; }
 .pd-screen .arch-svg { min-width: 0; max-height: 105mm; }
-.pd-screen figcaption { margin-top: 1mm; color: #52525b; font-size: 8pt; }
+.pd-screen figcaption { margin-top: 1mm; color: #52525b; font-size: 8pt; text-align: center; }
 .pd-compare-page p + ul { margin-top: 3mm; }
 .pd-compare { margin-top: 4mm; }
-.pd-compare .pd-screen img { width: auto; max-width: 100%; max-height: 92mm; margin-inline: auto; }
-.pd-compare .pd-screen figcaption { text-align: center; }
+.pd-compare .pd-screen img { width: auto; max-width: 100%; max-height: 98mm; margin-inline: auto; }
 .pd-compare-portrait { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; align-items: start; }
 .pd-compare-portrait .pd-screen img { max-height: 190mm; }
 .pd-bullets { list-style: disc; padding-left: 5mm; }
@@ -251,14 +260,14 @@
 .pd-intro h3 { margin-top: 0; }
 .pd-reflection { max-width: 155mm; margin-top: 7mm; }
 .pd-reflection h3 { margin: 0 0 2.5mm; font-size: 16pt; }
+.pd-reflection p + h3 { margin-top: 9mm; }
 .pd-reflection p + p { margin-top: 3mm; }
 
 .pd-feature .pd-head { margin-bottom: 2mm; padding-bottom: 1.5mm; }
 .pd-feature .pd-feature-outcome { margin-top: 1mm; font-weight: 700; color: var(--project-ink); }
-.pd-feature .pd-screen > figcaption { text-align: center; }
 .pd-feature:has(.pd-feature-details > div > dd > ul > li:nth-child(4), .pd-solution > li:nth-child(3)) {
-  font-size: 9pt;
-  line-height: 1.35;
+  font-size: 9.5pt;
+  line-height: 1.45;
 }
 
 .pd-feature-details { margin-top: 2mm; border-top: 1px solid var(--color-rule); }
@@ -282,6 +291,7 @@
   @media (max-width: 640px) {
     .pd-page { min-height: 0; padding-bottom: 10mm; }
     .pd-cover { padding-top: 18mm; }
+    .pd-cover h1 { font-size: 40pt; }
     .pd-cover .pd-contact-card { position: static; width: fit-content; margin: 6mm 0 0 auto; }
     .pd-summary-strengths, .pd-summary-projects { grid-template-columns: 1fr; }
     .pd-contact-card { position: static; width: fit-content; margin: 6mm 0 0 auto; }
@@ -312,7 +322,6 @@
 
   .pd-feature .arch-scroll { grid-template-rows: minmax(0, 1fr); }
 
-  .pd-feature .pd-screen img,
   .pd-feature .arch-svg {
     width: 100%;
     height: 100%;
@@ -321,8 +330,14 @@
     object-fit: contain;
   }
 
-  .pd-feature .pd-screen img { border: 0; }
-
+  /* 테두리가 그림에 딱 붙고 설명이 바로 아래 오도록, 상자를 그림 비율대로 줄인다 */
+  .pd-feature figure.pd-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .pd-feature .pd-screen img { width: auto; min-height: 0; max-width: 100%; max-height: none; }
 }
 
 /* AI 활용: 프로젝트마다 한 쪽에 들어가야 목차 쪽 번호가 맞는다 */
@@ -344,12 +359,6 @@
 .pd-ai-case dt { font: 600 8pt/1.6 var(--font-mono); color: #52525b; }
 
 .pd-extra-case h3 { margin: 0 0 2.5mm; }
-.pd-extra-case + .pd-reflection {
-  max-width: none;
-  border-top: 1px solid var(--color-rule);
-  padding-top: 4mm;
-  margin-top: 5mm;
-}
-.pd-extra-case + .pd-reflection h2 { font-size: 20pt; margin-bottom: 2mm; }
+.pd-page .pd-second-head { margin: 5mm 0 2mm; padding-top: 4mm; border-top: 1px solid var(--color-rule); font-size: 20pt; }
 .pd-signoff { margin-top: 5mm; }
 

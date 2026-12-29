@@ -1,12 +1,12 @@
 ---
-// 이음 기능1 트러블슈팅의 개념 시뮬레이션. 근거: src/data/pdf/ieum.ts features[0].troubleshooting, features[1].troubleshooting, data.notes
+// 이음 기능1 트러블슈팅의 개념 시뮬레이션. 근거: src/data/pdf/ieum.ts features[0].troubleshooting, features[1].troubleshooting
 // 사실 수치는 동시 4건·대기 5초·409 뿐. 잔여 연차 일수는 예시.
 const lanes = ['A', 'B', 'C', 'D'];
 ---
 <div class="ps-sim" data-ps-sim data-mode="none" data-step="0">
   <div class="ps-sim-head">
     <p class="ps-sim-title">같은 날짜 휴가 4건 동시 상신</p>
-    <p class="ps-sim-badge">개념 시뮬레이션 · 실측 아님</p>
+    <p class="ps-sim-badge">이해를 돕는 예시</p>
   </div>
 
   <div class="ps-sim-controls" data-sim-controls hidden>
@@ -96,6 +96,7 @@ const lanes = ['A', 'B', 'C', 'D'];
       q('[data-sim-say]').textContent = s.say;
       q('[data-sim-result]').textContent = s.result ?? '';
       q('[data-sim-rules]').toggleAttribute('data-on', !!s.rules);
+      q<HTMLButtonElement>('[data-sim="next"]').disabled = step === STEPS[mode].length - 1;
       q('[data-sim-count]').textContent = `단계 ${step + 1} / ${STEPS[mode].length}`;
       root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modeBtn === mode)));
     };

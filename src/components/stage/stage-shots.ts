@@ -16,7 +16,7 @@ import tourDone from '../../assets/projects/ieum-tour/stage-refund-done.png'
 const stageSources = {
   gamerin: { profile: gamerinProfile, report: gamerinReport },
   ieum: { write: ieumWrite, inbox: ieumInbox, detail: ieumDetail, chat: ieumChat },
-  // 팀 저장소의 목 서버를 1440×900으로 띄워 찍은 화면. 이름·전화·계좌는 모두 가짜 값
+  // 팀 저장소의 목 서버를 1440×900으로 띄워 찍은 화면. 이름·전화·계좌는 모두 예시 값
   'ieum-tour': { home: tourHome, apply: tourApply, complete: tourComplete, refunds: tourRefunds, confirm: tourConfirm, done: tourDone },
 } as const
 

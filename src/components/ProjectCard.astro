@@ -48,21 +48,13 @@ const statusLabel = { live: '운영 중', completed: '완료', 'in-progress': '�
     <p class="mt-2.5 text-[1rem] leading-[1.6] font-semibold text-ink">{data.role}</p>
 
     <MetricList metrics={data.metrics} limit={3} class="mt-6 border-t border-rule pt-5" />
-    {
-      data.aiSummary && (
-        <p class="mt-4 text-[0.9375rem] leading-[1.6] text-muted">
-          <span class="block text-[0.8125rem] leading-[1.45] text-meta">AI 활용</span>
-          {data.aiSummary}
-        </p>
-      )
-    }
 
     <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
       <a
         href={href}
         class="project-cta inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-accent underline underline-offset-[0.3em] transition-colors duration-150 hover:text-accent-hover"
       >
-        케이스 스터디 읽기
+        자세히 보기
         <span class="sr-only">: {data.title}</span>
         <Arrow class="project-cta-arrow" />
       </a>

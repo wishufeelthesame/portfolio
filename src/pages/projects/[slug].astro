@@ -40,7 +40,9 @@ const { data } = entry;
 const project = pdfProjects.find(({ slug }) => slug === entry.id);
 const cover = project?.heroShot ?? data.screenshots[0];
 const featureImages = project?.features.flatMap(({ screen }) => 'src' in screen ? [screen.src.src] : []) ?? [];
-const gallery = data.screenshots.filter(shot => shot.src.src !== cover?.src.src && !featureImages.includes(shot.src.src));
+// 이음여행 표지(홈)는 맨 위 소개 연출의 첫 장면과 같아서 웹에서는 갤러리로 보낸다
+const showCover = cover && project?.slug !== 'ieum-tour';
+const gallery = data.screenshots.filter(shot => !(showCover && shot.src.src === cover.src.src) && !featureImages.includes(shot.src.src));
 
 const statusLabel = { live: '운영 중', completed: '완료', 'in-progress': '진행 중' }[data.status];
 const meta = [
@@ -51,16 +53,14 @@ const meta = [
 ];
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 
-// 맨 위 소개 연출(stageshow): 실제 화면 스크린샷만 쓴다. 시나리오: docs/site-motion/project/scenarios.md
+// 맨 위 소개 연출(stageshow): 실제 화면 스크린샷만 쓴다.
 const stageLabels = {
-  gamerin: 'GamerIN 소개 영상: 프로필의 인증된 전적에서 멤버십 메뉴로 이동해 AI 주간 전적 리포트를 여는 장면. 결과 화면은 매주 월요일 04:00 KST에 만들어지는 AI 주간 전적 리포트입니다.',
-  ieum: '이음 소개 영상. 실시간 채팅의 WebSocket 서버와 REST API를 통한 방 관리, 메시지 전송, 세션별 비동기 대기열과 메시지 멱등 키를 소개합니다. 이어서 휴가 신청서를 제출하면 결재함의 내 순번 대기에 문서가 들어오고, 문서 상세에서 결재 이력을 확인합니다. 최종 승인 시 연차 차감과 일정 등록이 이어집니다.',
+  gamerin: 'GamerIN 소개 영상: 프로필의 게임 전적에서 멤버십 메뉴로 이동해 AI 주간 전적 리포트를 여는 장면. 화면 속 리포트는 예시 데이터이며, 실제 리포트는 매주 월요일 새벽 4시에 만들어집니다.',
+  ieum: '이음 소개 영상. 실시간 채팅의 WebSocket 서버와 REST API를 통한 방 관리, 메시지 전송, 사람마다 따로 두는 전송 대기열과 중복 전송 방지를 소개합니다. 이어서 휴가 신청서 작성 화면을 보여 주고, 결재함에서 다른 직원이 올린 문서를 열어 결재 이력을 확인합니다. 최종 승인하면 연차 차감과 일정 등록이 이어집니다.',
   'ieum-tour': '이음여행 소개 영상. 여행사 홈에서 예약 신청서로 넘어가 예약금과 총 금액을 확인하고 예약을 신청하면, 신청 완료 화면에 예약번호가 나옵니다. 이어서 다른 예약을 다루는 관리자 화면에서 대기 중인 환불의 이체 완료를 기록하면 그 환불이 환불 대기 목록에서 빠집니다.',
 } as const;
 const stageSlug = isStageSlug(project?.slug) ? project.slug : undefined; // 소개 연출은 장면이 있는 프로젝트만
 const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
-// 연출이 이미 보여 주고 아래 기능 설명에도 나오는 화면(이음여행 신청서)은 표지로 한 번 더 넣지 않는다
-const showCover = cover && !(stageSlug && featureImages.includes(cover.src.src));
 ---
 
 <BaseLayout title={`${data.title} — ${profile.name}`} description={project?.summary ?? data.subtitle}>
@@ -159,7 +159,7 @@ const showCover = cover && !(stageSlug && featureImages.includes(cover.src.src))
       <section class="mt-12">
         <SectionHeader id="environment" title="개발 환경" />
         <table class="project-detail-env">
-          <thead><tr><th scope="col">항목</th><th scope="col">값</th></tr></thead>
+          <thead><tr><th scope="col">항목</th><th scope="col">내용</th></tr></thead>
           <tbody>{[
             ['기간', project.env.period], ['인원', project.env.team], ['플랫폼', project.env.platform],
             ['툴', project.env.tools], ['언어', project.env.languages], ['기술', project.env.tech],
@@ -295,5 +295,5 @@ const showCover = cover && !(stageSlug && featureImages.includes(cover.src.src))
       }
     </nav>
   </main>
-  <SiteFooter />
+  <SiteFooter narrow />
 </BaseLayout>

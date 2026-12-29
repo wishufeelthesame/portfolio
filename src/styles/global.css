@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* 토큰 원본: docs/DESIGN.md */
 @theme {
   --color-paper: #fafaf8;
   --color-surface: #ffffff;
@@ -224,6 +223,20 @@
 
 .project-detail {
   overflow-wrap: anywhere;
+}
+
+/* 옆으로 밀어야 하는 그림·표 위의 안내. 다 보이는 넓은 화면과 인쇄에서는 숨긴다 */
+.scroll-hint {
+  display: none;
+}
+
+@media screen and (max-width: 639px) {
+  .project-detail .scroll-hint {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-meta);
+    font-size: 0.8125rem;
+  }
 }
 
 .project-detail-env {
