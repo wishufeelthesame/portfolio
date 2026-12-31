@@ -5,20 +5,24 @@ import Text from './Text.astro';
 
 interface Props {
   feature: PdfFeature;
+  /** main: 담당 업무·구현 내용만, troubleshooting: 트러블슈팅만 (PDF에서 흐름 그림 쪽을 따로 둘 때) */
+  show?: 'all' | 'main' | 'troubleshooting';
 }
 
-const { feature } = Astro.props;
+const { feature, show = 'all' } = Astro.props;
 ---
 <dl class="pd-feature-details">
-  <div>
-    <dt>담당 업무</dt>
-    <dd><Text text={feature.role} /></dd>
-  </div>
-  <div>
-    <dt>구현 내용</dt>
-    <dd><ul class="pd-bullets">{feature.work.map(item => <li><Text text={item} /></li>)}</ul></dd>
-  </div>
-  {feature.troubleshooting && (
+  {show !== 'troubleshooting' && <>
+    <div>
+      <dt>담당 업무</dt>
+      <dd><Text text={feature.role} /></dd>
+    </div>
+    <div>
+      <dt>구현 내용</dt>
+      <dd><ul class="pd-bullets">{feature.work.map(item => <li><Text text={item} /></li>)}</ul></dd>
+    </div>
+  </>}
+  {show !== 'main' && feature.troubleshooting && (
     <div>
       <dt>트러블슈팅</dt>
       <dd>

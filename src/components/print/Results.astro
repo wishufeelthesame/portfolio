@@ -1,0 +1,20 @@
+---
+import type { PdfFeature } from '../../types/pdf';
+import Text from './Text.astro';
+
+// 측정 결과 표. 웹 상세와 PDF가 함께 쓴다. 스타일: PDF는 print.css, 웹은 global.css의 .project-detail .pd-results
+const { results } = Astro.props as { results: NonNullable<PdfFeature['results']> };
+---
+<section class="pd-results">
+  <h3><Text text={results.title} /></h3>
+  <p><Text text={results.intro} /></p>
+  <div class="pd-results-scroll">
+    <table>
+      <thead><tr>{results.columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+      <tbody>{results.rows.map(([head = '', ...cells]) => (
+        <tr><th scope="row"><Text text={head} /></th>{cells.map(cell => <td><Text text={cell} /></td>)}</tr>
+      ))}</tbody>
+    </table>
+  </div>
+  <p class="pd-results-note"><Text text={results.note} /></p>
+</section>

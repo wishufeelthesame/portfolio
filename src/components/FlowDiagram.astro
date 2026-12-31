@@ -1,0 +1,225 @@
+---
+// 처리 흐름 그림 (인라인 SVG). 내용 = src/data/flows.ts. 좌표는 아래 상수로 자동 배치한다.
+// 색: 인쇄에서는 프로젝트 색(--project-ink·--project-tint), 웹에서는 강조색을 쓴다.
+import { flows, type FlowId, type FlowTone, type SeqStep } from '../data/flows';
+
+interface Props {
+  id: FlowId;
+  /** 웹 상세: 좁은 화면에서 옆으로 밀어 보게 한다 */
+  scroll?: boolean;
+}
+
+const { id, scroll = false } = Astro.props;
+const flow = flows[id];
+const uid = `flow-${id}`;
+const W = 640;
+const PAD = 8;
+const LINE = 13;
+
+type Tone = FlowTone | 'hold';
+type Box = { x: number; y: number; w: number; h: number; lines: string[]; tone?: Tone; strong?: boolean; sub?: string[] };
+type Arrow = { x1: number; x2: number; y: number; reply?: boolean; label: string[]; lx: number };
+type Frame = { x: number; y: number; w: number; h: number; label: string };
+type Rule = { y: number; text: string };
+type Head = { x: number; y: number; w: number; h: number; title: string; sub?: string; accent?: boolean; cx: number; box: boolean };
+
+const boxes: Box[] = [];
+const arrows: Arrow[] = [];
+const frames: Frame[] = [];
+const rules: Rule[] = [];
+const heads: Head[] = [];
+const lifelines: { x: number; y1: number; y2: number }[] = [];
+const vArrows: { x: number; y1: number; y2: number }[] = [];
+const handoffs: { x: number; y1: number; y2: number; label: string }[] = [];
+let height = 0;
+
+if (flow.kind === 'sequence') {
+  const laneW = (W - PAD * 2) / flow.lanes.length;
+  const cx = (i: number) => PAD + laneW * (i + 0.5);
+  const headH = 34;
+  flow.lanes.forEach((lane, i) => heads.push({ ...lane, x: cx(i) - laneW / 2 + 6, y: PAD, w: laneW - 12, h: headH, cx: cx(i), box: true }));
+  let y = PAD + headH + 8;
+  const place = (steps: SeqStep[]) => {
+    for (const step of steps) {
+      if ('msg' in step) {
+        const [from, to] = step.msg;
+        const ay = y + step.text.length * LINE + 1;
+        arrows.push({ x1: cx(from), x2: cx(to), y: ay, reply: step.reply, label: step.text, lx: (cx(from) + cx(to)) / 2 });
+        y = ay + 8;
+      } else if ('notes' in step) {
+        const h = Math.max(...step.notes.map(n => n.lines.length)) * LINE + 9;
+        for (const n of step.notes) {
+          const x = cx(n.lanes[0]) - laneW / 2 + 10;
+          boxes.push({ x, y, w: cx(n.lanes[1]) + laneW / 2 - 10 - x, h, lines: n.lines, tone: n.tone });
+        }
+        y += h + 8;
+      } else if ('band' in step) {
+        rules.push({ y: y + 6, text: step.band });
+        y += 20;
+      } else {
+        const top = y;
+        y += 15;
+        place(step.steps);
+        frames.push({ x: PAD + 2, y: top, w: W - PAD * 2 - 4, h: y - top - 2, label: step.frame });
+        y += 6;
+      }
+    }
+  };
+  place(flow.steps);
+  height = y + PAD;
+  flow.lanes.forEach((_, i) => lifelines.push({ x: cx(i), y1: PAD + headH, y2: height - PAD }));
+} else if (flow.kind === 'timeline') {
+  const labelW = 112;
+  const colW = (W - PAD * 2 - labelW) / flow.cols;
+  const laneH = 2 * LINE + 9;
+  const gap = 8;
+  const top = PAD + 4;
+  flow.lanes.forEach((lane, i) => {
+    const y = top + i * (laneH + gap);
+    heads.push({ ...lane, x: PAD, y, w: labelW - 10, h: laneH, cx: PAD + (labelW - 10) / 2, box: true });
+  });
+  for (const item of flow.items) {
+    const y = top + item.lane * (laneH + gap);
+    const x = PAD + labelW + item.from * colW + 3;
+    const hold = item.tone === 'hold';
+    boxes.push({ x, y: hold ? y + 6 : y, w: (item.to - item.from) * colW - 6, h: hold ? laneH - 12 : laneH, lines: item.lines, tone: item.tone });
+  }
+  const bottom = top + flow.lanes.length * (laneH + gap) - gap;
+  handoffs.push({ x: PAD + labelW + flow.handoff.col * colW, y1: top - 4, y2: bottom + 6, label: flow.handoff.label });
+  height = bottom + 24;
+} else {
+  const gap = 12;
+  const colW = (W - PAD * 2 - gap * (flow.columns.length - 1)) / flow.columns.length;
+  flow.columns.forEach((col, c) => {
+    const x = PAD + c * (colW + gap);
+    heads.push({ title: col.title, sub: col.sub, accent: col.accent, x, y: PAD, w: colW, h: 34, cx: x + colW / 2, box: false });
+    let y = PAD + 36;
+    col.zones.forEach((zone, z) => {
+      if (z > 0) {
+        vArrows.push({ x: x + colW / 2, y1: y - 8, y2: y - 1 });
+      }
+      const zoneTop = y;
+      y += 17;
+      zone.steps.forEach((lines, s) => {
+        if (s > 0) {
+          vArrows.push({ x: x + colW / 2, y1: y - 6, y2: y - 1 });
+        }
+        const h = lines.length * LINE + 6;
+        boxes.push({ x: x + 8, y, w: colW - 16, h, lines: lines.slice(0, 1), sub: lines.slice(1), strong: col.accent });
+        y += h + 6;
+      });
+      frames.push({ x, y: zoneTop, w: colW, h: y - zoneTop + 1, label: zone.label });
+      y += 9;
+    });
+    if (col.note) {
+      const h = col.note.lines.length * LINE + 9;
+      boxes.push({ x, y, w: colW, h, lines: col.note.lines, tone: col.note.tone });
+      y += h + 9;
+    }
+    height = Math.max(height, y - 9 + PAD);
+  });
+}
+// 상자 안 글줄의 세로 위치: 상자 가운데에 맞춘다
+const lineY = (b: Box, i: number) => b.y + b.h / 2 - ((b.lines.length + (b.sub?.length ?? 0)) * LINE) / 2 + LINE * i + 10;
+---
+<figure class:list={['flow-figure print-avoid-break', scroll && 'flow-scrollable']}>
+  {scroll && <p class="scroll-hint">옆으로 밀어서 볼 수 있습니다.</p>}
+  <div class="flow-scroll">
+    <svg class="flow-svg" viewBox={`0 0 ${W} ${height}`} role="img" aria-labelledby={`${uid}-title ${uid}-desc`}>
+      <title id={`${uid}-title`}>{flow.title}</title>
+      <desc id={`${uid}-desc`}>{flow.desc}</desc>
+      <defs>
+        <marker id={`${uid}-head`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M1 1 L7 4 L1 7" fill="none" stroke="#52525B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+        </marker>
+      </defs>
+      {lifelines.map(l => <path class="flow-life" d={`M${l.x} ${l.y1} V${l.y2}`} />)}
+      {frames.map(f => (
+        <g>
+          <rect class="flow-frame" x={f.x} y={f.y} width={f.w} height={f.h} rx="6" />
+          <text class="flow-frame-label" x={f.x + 10} y={f.y + 12}>{f.label}</text>
+        </g>
+      ))}
+      {rules.map(r => (
+        <g>
+          <path class="flow-rule" d={`M${PAD} ${r.y} H${W - PAD}`} />
+          <text class="flow-rule-label" x={W / 2} y={r.y + 4} text-anchor="middle">{r.text}</text>
+        </g>
+      ))}
+      {heads.map(h => (
+        <g class:list={['flow-head', h.accent && 'flow-accent']}>
+          {h.box && <rect x={h.x} y={h.y} width={h.w} height={h.h} rx="4" />}
+          <text class="flow-head-title" x={h.cx} y={h.y + (h.sub ? h.h / 2 - 2 : h.h / 2 + 4)} text-anchor="middle">{h.title}</text>
+          {h.sub && <text class="flow-head-sub" x={h.cx} y={h.y + h.h / 2 + 11} text-anchor="middle">{h.sub}</text>}
+        </g>
+      ))}
+      {handoffs.map(h => (
+        <g>
+          <path class="flow-handoff" d={`M${h.x} ${h.y1} V${h.y2}`} />
+          <text class="flow-handoff-label" x={h.x} y={h.y2 + 12} text-anchor="middle">{h.label}</text>
+        </g>
+      ))}
+      {vArrows.map(a => <path class="flow-edge" d={`M${a.x} ${a.y1} V${a.y2}`} marker-end={`url(#${uid}-head)`} />)}
+      {arrows.map(a => (
+        <g>
+          <path class:list={['flow-edge', a.reply && 'flow-reply']} d={`M${a.x1} ${a.y} H${a.x2 + (a.x2 > a.x1 ? -3 : 3)}`} marker-end={`url(#${uid}-head)`} />
+          {a.label.map((line, i) => (
+            <text class:list={['flow-label', i > 0 && 'flow-label-sub']} x={a.lx} y={a.y - 5 - (a.label.length - 1 - i) * LINE} text-anchor="middle">{line}</text>
+          ))}
+        </g>
+      ))}
+      {boxes.map(b => (
+        <g class:list={['flow-box', b.tone && `flow-${b.tone}`, b.strong && 'flow-accent']}>
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />
+          {b.lines.map((line, i) => (
+            <text class="flow-box-text" x={b.x + b.w / 2} y={lineY(b, i)} text-anchor="middle">{line}</text>
+          ))}
+          {b.sub?.map((line, i) => (
+            <text class="flow-box-sub" x={b.x + b.w / 2} y={lineY(b, b.lines.length + i)} text-anchor="middle">{line}</text>
+          ))}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <figcaption class="flow-caption">{flow.caption}</figcaption>
+</figure>
+
+<style>
+  .flow-figure { --flow-ink: var(--project-ink, var(--color-accent)); --flow-tint: var(--project-tint, var(--color-accent-soft)); }
+  .flow-scroll { border: 1px solid var(--color-rule); border-radius: 6px; background: #fff; padding: 8px; }
+  .flow-svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
+  .flow-scrollable .flow-scroll { overflow-x: auto; }
+  .flow-scrollable .flow-svg { min-width: 600px; }
+  .flow-caption { margin-top: 0.5rem; color: var(--color-meta); font-size: 0.8125rem; line-height: 1.6; }
+  .flow-life { stroke: #a1a1aa; stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+  .flow-frame { fill: none; stroke: #71717a; stroke-width: 1; stroke-dasharray: 3 3; }
+  .flow-frame-label, .flow-rule-label, .flow-head-sub { font-family: var(--font-mono); font-size: 10px; word-spacing: -0.25em; fill: #52525b; }
+  .flow-rule { stroke: #a1a1aa; stroke-width: 1; stroke-dasharray: 2 3; }
+  .flow-rule-label { paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; font-weight: 600; }
+  .flow-head rect { fill: #fff; stroke: #52525b; stroke-width: 1; }
+  .flow-head-title { font-size: 12.5px; font-weight: 700; fill: #18181b; }
+  .flow-accent.flow-head rect { fill: var(--flow-tint); stroke: var(--flow-ink); stroke-width: 1.5; }
+  .flow-accent .flow-head-title { fill: var(--flow-ink); }
+  .flow-edge { fill: none; stroke: #52525b; stroke-width: 1.2; }
+  .flow-reply { stroke-dasharray: 4 3; }
+  .flow-label { font-size: 11px; fill: #18181b; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+  .flow-label-sub { font-size: 10px; fill: #52525b; }
+  .flow-box rect { fill: #fff; stroke: #52525b; stroke-width: 1; }
+  .flow-box-text { font-size: 11px; fill: #18181b; }
+  .flow-box-sub { font-size: 10px; fill: #52525b; }
+  .flow-box.flow-accent rect { stroke: var(--flow-ink); stroke-width: 1.4; }
+  .flow-ok rect { fill: var(--flow-tint); stroke: var(--flow-ink); }
+  .flow-ok .flow-box-text { fill: var(--flow-ink); font-weight: 600; }
+  .flow-bad rect { fill: #fef2f2; stroke: #b91c1c; }
+  .flow-bad .flow-box-text { fill: #b91c1c; font-weight: 600; }
+  .flow-wait rect { fill: #f4f4f5; stroke: #71717a; stroke-dasharray: 3 3; }
+  .flow-wait .flow-box-text { fill: #52525b; }
+  .flow-hold rect { fill: var(--flow-tint); stroke: var(--flow-ink); stroke-width: 1.2; }
+  .flow-hold .flow-box-text { fill: var(--flow-ink); font-weight: 600; font-size: 10.5px; }
+  .flow-handoff { stroke: var(--flow-ink); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .flow-handoff-label { font-size: 10.5px; font-weight: 600; fill: var(--flow-ink); }
+  @media print {
+    .flow-scroll { padding: 1.5mm; }
+    .flow-caption { margin-top: 1mm; color: #52525b; font-size: 8pt; text-align: center; }
+  }
+</style>

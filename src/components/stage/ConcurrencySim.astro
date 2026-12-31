@@ -44,7 +44,7 @@ const lanes = ['A', 'B', 'C', 'D'];
   <p class="ps-sim-result" data-sim-result></p>
 
   <dl class="ps-sim-rules" data-sim-rules>
-    <div><dt>잠금 순서</dt><dd>상신은 연차 행, 최종 승인은 문서 행 → 연차 행</dd></div>
+    <div><dt>잠금 순서</dt><dd>문서 행을 함께 잠글 때는 문서 행 → 연차 행</dd></div>
     <div><dt>대기 제한</dt><dd>결재 문서 잠금 <code>FOR UPDATE ... WAIT 5</code>: 5초를 넘기면 409 Conflict로 안내</dd></div>
   </dl>
 </div>
@@ -64,8 +64,8 @@ const lanes = ['A', 'B', 'C', 'D'];
     lock: [
       { say: '같은 직원이 같은 날짜 휴가 4건을 동시에 상신합니다.', lanes: all('arrive', '도착'), lock: '잠금 없음' },
       { say: 'A가 lockLeaveForSubmit으로 연차 부여 행을 먼저 잠급니다. B·C·D는 같은 행 앞에서 줄을 섭니다.', lanes: [['hold', '잠금 보유'], ['wait', '대기'], ['wait', '대기'], ['wait', '대기']], lock: 'A가 잠금', queue: '대기: B · C · D' },
-      { say: 'A는 잠금을 쥔 채 최신 잔여 연차와 날짜 겹침을 다시 검사하고 문서를 저장합니다.', lanes: [['hold', '재검사 · 저장'], ['wait', '대기'], ['wait', '대기'], ['wait', '대기']], lock: 'A가 잠금', queue: '대기: B · C · D' },
-      { say: 'A가 커밋하며 잠금을 풉니다. 다음 차례인 B가 잠금을 얻어 다시 검사합니다.', lanes: [['ok', '상신됨'], ['hold', '재검사'], ['wait', '대기'], ['wait', '대기']], lock: 'B가 잠금', queue: '대기: C · D', left: '1일' },
+      { say: 'A는 행을 잠근 채 남은 연차와 날짜 겹침을 검사하고 문서를 저장합니다.', lanes: [['hold', '검사 · 저장'], ['wait', '대기'], ['wait', '대기'], ['wait', '대기']], lock: 'A가 잠금', queue: '대기: B · C · D' },
+      { say: 'A가 커밋하며 잠금을 풉니다. 다음 차례인 B가 잠금을 얻어 검사합니다.', lanes: [['ok', '상신됨'], ['hold', '검사'], ['wait', '대기'], ['wait', '대기']], lock: 'B가 잠금', queue: '대기: C · D', left: '1일' },
       { say: 'B는 A가 저장한 같은 날짜 휴가와 겹쳐 상신되지 않습니다. C·D도 차례로 같은 검사에서 걸러집니다.', lanes: [['ok', '상신됨'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐']], lock: '잠금 없음', left: '1일', result: '결과: 1건만 상신' },
       { say: '최종 승인도 문서 행 → 연차 행 순서로 같은 줄에 섭니다. 결재 문서 잠금은 최대 5초만 기다리고, 넘기면 409로 안내합니다.', lanes: [['ok', '상신됨'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐'], ['no', '겹침으로 걸러짐']], lock: '잠금 없음', left: '1일', result: '결과: 1건만 상신', rules: true },
     ],

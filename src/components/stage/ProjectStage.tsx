@@ -468,7 +468,7 @@ export function TourScene({ shots, paused, preview }: SceneProps) {
                   // ieum-tour.ts features[1].title, work[0], work[2]
                   lookup: (
                     <span>
-                      <p className="pss-sat-title">비회원 예약 조회 확인</p>
+                      <p className="pss-sat-title">비회원 예약 조회</p>
                       {layout === 'wide' && <p className="pss-sat-line">예약번호와 휴대폰 번호가 맞으면 조회 토큰을 발급</p>}
                       <p className="pss-sat-line">5번 연속 틀리면 10분 차단</p>
                     </span>

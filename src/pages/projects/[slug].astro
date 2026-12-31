@@ -15,6 +15,8 @@ import AiUsage from '../../components/print/AiUsage.astro';
 import Screen from '../../components/print/Screen.astro';
 import Text from '../../components/print/Text.astro';
 import ChangePoint from '../../components/print/ChangePoint.astro';
+import Results from '../../components/print/Results.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
 import Arrow from '../../components/Arrow.astro';
 import MetricList from '../../components/MetricList.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
@@ -186,6 +188,8 @@ const stageShots = stageSlug ? await getStageShots(stageSlug) : undefined;
               <Screen screen={feature.screen} />
             )}
             <FeatureDetails feature={feature} />
+            {feature.flow && <FlowDiagram id={feature.flow.id} scroll />}
+            {feature.results && <Results results={feature.results} />}
             {project.slug === 'ieum' && i === 0 && <ConcurrencySim />}
           </section>
         ))}

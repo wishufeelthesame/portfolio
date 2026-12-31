@@ -382,6 +382,49 @@
   }
 }
 
+.project-detail .flow-figure {
+  margin-top: 1.25rem;
+}
+
+.project-detail .pd-results {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.project-detail .pd-results h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.project-detail .pd-results-scroll {
+  overflow-x: auto;
+}
+
+.project-detail .pd-results table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.project-detail .pd-results :is(th, td) {
+  padding: 0.625rem;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+
+.project-detail .pd-results thead th {
+  white-space: nowrap;
+}
+
+.project-detail .pd-results-note {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
 .project-detail .pd-ai-note {
   color: var(--color-muted);
   font-size: 0.9375rem;

@@ -12,8 +12,10 @@ import AiUsage from '../components/print/AiUsage.astro';
 import Screen from '../components/print/Screen.astro';
 import Text from '../components/print/Text.astro';
 import ChangePoint from '../components/print/ChangePoint.astro';
+import Results from '../components/print/Results.astro';
+import FlowDiagram from '../components/FlowDiagram.astro';
 import { profile } from '../data/profile';
-import { pdfProjects } from '../data/pdf';
+import { pdfAiLesson, pdfProjects } from '../data/pdf';
 import { withBase } from '../utils/paths';
 
 const projectEntries = await getCollection('projects', ({ data }) => !data.draft);
@@ -28,9 +30,13 @@ const contents = pdfProjects.map(project => {
   add('intro', '프로젝트 소개');
   add('env', '개발 환경', 0); // 데이터 구조와 같은 쪽
   add('data', '데이터 구조');
-  add('features', '주요 기능·담당 업무', project.features.length);
-  // 전후 비교는 항목마다 한 쪽
-  project.screenChanges?.forEach((group, g) => add(`screens-${g}`, group.title, group.items.length));
+  add('features', '주요 기능·담당 업무', 0);
+  project.features.forEach(({ flow }) => {
+    nextPage += 1;
+    if (flow?.pageTitle) add(`flow-${flow.id}`, flow.pageTitle); // 흐름 그림 쪽은 기능 쪽 바로 다음
+  });
+  project.screenChanges?.forEach((group, g, groups) =>
+    add(`screens-${g}`, group.title, group.pdfPages.length - (groups[g + 1]?.pdfJoin ? 1 : 0))); // 다음 묶음이 이어 실리면 마지막 쪽을 함께 쓴다
   if (project.extraCases?.length) add('extra', '추가 트러블슈팅', 0); // AI 활용과 같은 쪽
   add('ai', 'AI 활용');
   add('reflection', '느낀 점');
@@ -45,6 +51,7 @@ const contents = pdfProjects.map(project => {
     ) ?? [],
   };
 });
+const lessonPage = nextPage; // 프로젝트 뒤 맺음 쪽
 const sections = [
   { title: '학력', rows: profile.education.map(item => ({
     date: item.period, name: item.institution, detail: item.program, needsConfirmation: item.needsConfirmation,
@@ -72,6 +79,7 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
       <h1>포트폴리오</h1>
       <p class="pd-cover-role">{profile.role} {profile.name}</p>
       <p class="pd-cover-tagline">{profile.tagline}</p>
+      <p class="pd-cover-site">이 포트폴리오는 <strong>웹사이트에서 보시는 것을 추천합니다.</strong></p>
       <ContactCard />
     </header>
 
@@ -140,6 +148,9 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
             </section>
           ))}
         </div>
+        <ul class="pd-contents-closing">
+          <li><a href="#ai-lesson">맺음 · {pdfAiLesson.title} (세 프로젝트 공통)<span class="pd-meta">{lessonPage}</span></a></li>
+        </ul>
       </nav>
     </section>
 
@@ -149,6 +160,17 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
         ['기간', env.period], ['인원', env.team], ['플랫폼', env.platform],
         ['툴', env.tools], ['언어', env.languages], ['기술', env.tech],
       ];
+      const screenParts = screenChanges.flatMap((group, g) => group.pdfPages.map((indices, p) => ({
+        group,
+        id: p === 0 ? `${slug}-screens-${g}` : undefined,
+        joined: p === 0 && group.pdfJoin,
+        items: indices.map(n => group.items[n]!),
+      })));
+      const screenPages: (typeof screenParts)[] = [];
+      for (const part of screenParts) {
+        if (part.joined) screenPages.at(-1)?.push(part);
+        else screenPages.push([part]);
+      }
       return <>
         <section class:list={["pd-page", `pd-project-${slug}`]} style={brand} id={`${slug}-intro`}>
           <header class="pd-head pd-project-head">
@@ -181,32 +203,67 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
           <ul class="pd-bullets">{data.notes.map(note => <li><Text text={note} /></li>)}</ul>
         </section>
 
-        {features.map((feature, i) => (
-          <section class:list={["pd-page", "pd-feature", `pd-project-${slug}`]} style={brand} id={i === 0 ? `${slug}-features` : undefined}>
-            <header class="pd-head">
-              <p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /> · 주요 기능·담당 업무</p>
-              <h2><Text text={feature.title} /></h2>
-              <p class="pd-feature-outcome"><Text text={feature.outcome} /></p>
-            </header>
-            <Screen screen={feature.screen} />
-            <FeatureDetails feature={feature} />
+        {features.map((feature, i) => {
+          const flowPage = feature.flow?.pageTitle;
+          const label = <p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /> · 주요 기능·담당 업무</p>;
+          return <>
+            <section class:list={["pd-page", "pd-feature", `pd-project-${slug}`]} style={brand} id={i === 0 ? `${slug}-features` : undefined}>
+              <header class="pd-head">
+                {label}
+                <h2><Text text={feature.title} /></h2>
+                <p class="pd-feature-outcome"><Text text={feature.outcome} /></p>
+              </header>
+              <Screen screen={feature.screen} />
+              {feature.flow && !flowPage && <FlowDiagram id={feature.flow.id} />}
+              <FeatureDetails feature={feature} show={flowPage ? 'main' : 'all'} />
+            </section>
+            {feature.flow && flowPage && (
+              <section class:list={["pd-page", "pd-flow-page", `pd-project-${slug}`]} style={brand} id={`${slug}-flow-${feature.flow.id}`}>
+                <header class="pd-head">
+                  {label}
+                  <h2><Text text={flowPage} /></h2>
+                </header>
+                <FlowDiagram id={feature.flow.id} />
+                <FeatureDetails feature={feature} show="troubleshooting" />
+                {feature.results && <Results results={feature.results} />}
+              </section>
+            )}
+          </>;
+        })}
+
+        {screenPages.map(parts => (
+          <section class:list={["pd-page", "pd-ui-page", `pd-project-${slug}`]} style={brand} id={parts[0]?.id}>
+            {parts.map(({ group, id, items }, i) => {
+              const lines = items.filter(item => item.pdfLine);
+              return <>
+                {i === 0 ? (
+                  <header class="pd-head">
+                    <p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /> · 화면 개선</p>
+                    <h2><Text text={group.title} /></h2>
+                  </header>
+                ) : <h2 id={id} class="pd-second-head"><Text text={group.title} /></h2>}
+                {id && <p class="pd-ui-intro"><Text text={group.pdfIntro ?? group.intro} /></p>}
+                {items.filter(item => !item.pdfLine).map(item => (
+                  <section class:list={['pd-ui-item', item.before.src.height > item.before.src.width && 'pd-ui-tall']}>
+                    <div>
+                      <h3><Text text={item.title} /></h3>
+                      <ul class="pd-bullets">{item.points.map(point => <ChangePoint point={point} />)}</ul>
+                    </div>
+                    <div class="pd-ui-pair">
+                      <Screen screen={item.before} format="jpg" />
+                      <Screen screen={item.after} format="jpg" />
+                    </div>
+                  </section>
+                ))}
+                {lines.length > 0 && (
+                  <ul class="pd-bullets pd-ui-lines">{lines.map(item => (
+                    <li><strong><Text text={item.title} /></strong>{' '}<Text text={item.pdfLine!} /></li>
+                  ))}</ul>
+                )}
+              </>;
+            })}
           </section>
         ))}
-
-        {screenChanges.flatMap((group, g) => group.items.map((item, i) => (
-          <section class:list={["pd-page", "pd-compare-page", `pd-project-${slug}`]} style={brand} id={i === 0 ? `${slug}-screens-${g}` : undefined}>
-            <header class="pd-head">
-              <p class="pd-meta pd-project-label"><Image src={logo} alt="" class="pd-project-logo" /><Text text={title} /> · {group.title}</p>
-              <h2><Text text={item.title} /></h2>
-            </header>
-            {i === 0 && <p><Text text={group.intro} /></p>}
-            <ul class="pd-bullets">{item.points.map(point => <ChangePoint point={point} />)}</ul>
-            <div class:list={['pd-compare', item.before.src.height > item.before.src.width && 'pd-compare-portrait']}>
-              <Screen screen={item.before} format="jpg" />
-              <Screen screen={item.after} format="jpg" />
-            </div>
-          </section>
-        )))}
 
         <section class:list={["pd-page", "pd-ai-page", `pd-project-${slug}`]} style={brand}>
           <header class="pd-head">
@@ -231,18 +288,24 @@ const github = profile.links.find(({ label }) => label === 'GitHub');
           <section class="pd-reflection">
             <h3><Text text={reflection.title} /></h3>
             {reflection.body.map(paragraph => <p><Text text={paragraph} /></p>)}
-            <h3>AI를 쓰며 배운 점</h3>
-            <p><Text text={aiUsage.lesson} /></p>
           </section>
-          {index === contents.length - 1 && (
-            <div class="pd-signoff">
-              <h3>연락처</h3>
-              <p><Text text={profile.footerNote} /></p>
-              <ContactCard />
-            </div>
-          )}
         </section>
       </>;
     })}
+
+    <section class="pd-page pd-closing" id="ai-lesson">
+      <header class="pd-head">
+        <p class="pd-meta">맺음 · 세 프로젝트 공통</p>
+        <h2>{pdfAiLesson.title}</h2>
+      </header>
+      <section class="pd-reflection">
+        {pdfAiLesson.body.map(paragraph => <p><Text text={paragraph} /></p>)}
+      </section>
+      <div class="pd-signoff">
+        <h3>연락처</h3>
+        <p><Text text={profile.footerNote} /></p>
+        <ContactCard />
+      </div>
+    </section>
   </article>
 </PrintLayout>

@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import type { FlowId } from '../data/flows';
 
 // PDF(강의 템플릿 구성) 전용 문안. 문안 = src/data/pdf/*.ts, 레이아웃 = src/pages/print.astro
 // 값에 '확인 필요'가 들어 있으면 레이아웃이 ConfirmationBadge로 표시한다.
@@ -30,6 +31,10 @@ export interface PdfFeature {
     solution: string[];
     result: string;
   };
+  /** 처리 흐름 그림(src/data/flows.ts). pageTitle이 있으면 PDF에서 그림·트러블슈팅·측정 결과를 다음 쪽에 따로 싣고, 없으면 같은 쪽 화면 위에 싣는다 */
+  flow?: { id: FlowId; pageTitle?: string };
+  /** 측정 결과 표: PDF는 흐름 그림 쪽, 웹은 트러블슈팅 아래 */
+  results?: { title: string; intro: string; columns: string[]; rows: string[][]; note: string };
 }
 
 /** 프로젝트별 AI 활용. 웹 상세·PDF가 같은 값을 쓴다 (컴포넌트: src/components/print/AiUsage.astro) */
@@ -105,11 +110,24 @@ export interface PdfProject {
     solution: string[];
     result: string;
   }[];
-  /** 화면 개선 전후 비교. PDF에서는 항목마다 한 쪽을 쓴다 */
+  /** 화면 개선 전후 비교. 웹은 전부 사진과 함께, PDF는 pdfPages에 적은 항목 번호끼리 한 쪽에 묶고 pdfLine이 있는 항목은 한 줄로 줄인다 */
   screenChanges?: {
     title: string;
     intro: string;
-    items: { title: string; points: (string | { why: string; change: string })[]; before: PdfShot; after: PdfShot }[];
+    /** PDF용 소개. 없으면 intro를 쓴다 */
+    pdfIntro?: string;
+    /** PDF 쪽마다 실을 items 번호 */
+    pdfPages: number[][];
+    /** PDF에서 첫 쪽을 새로 열지 않고 앞 묶음의 마지막 쪽에 이어 싣는다 */
+    pdfJoin?: boolean;
+    items: {
+      title: string;
+      points: (string | { why: string; change: string })[];
+      before: PdfShot;
+      after: PdfShot;
+      /** 있으면 PDF에는 사진과 points 대신 이 한 줄만 싣는다 */
+      pdfLine?: string;
+    }[];
   }[];
   aiUsage: PdfAiUsage;
   reflection: {
